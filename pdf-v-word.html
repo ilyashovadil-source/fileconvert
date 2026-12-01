@@ -224,6 +224,7 @@ body:is([data-mode=split],[data-mode=delpages]) :is(#all,#dlAll,[data-a=conv],#m
 <label>Ориентация<select id="or"><option value="p">Книжная</option><option value="l">Альбомная</option></select></label>
 <label>Поля (мм)<input type="number" id="mg" value="10" min="0" max="50"></label>
 <label>Эффект (оживление фото)<select id="animFx"><option value="zoomin">Плавное приближение</option><option value="zoomout">Плавное отдаление</option><option value="left">Панорама влево</option><option value="right">Панорама вправо</option><option value="up">Панорама вверх</option><option value="sway">Лёгкое покачивание</option><option value="portrait">Портретный акцент</option></select></label>
+<p class="hint" style="margin:6px 0 12px;font-size:13px;line-height:1.45;color:var(--muted,#666)">Важно: сейчас доступны эффекты движения камеры. Настоящие моргание, улыбка и поворот головы с помощью генеративного ИИ пока не поддерживаются. Обработка выполняется в браузере, без загрузки фото на наш сервер. Для видео используйте фото до 20 МБ и не более 40 Мп (максимальная сторона — 6000 px).</p>
 <label>Длительность видео, с<input type="number" id="animDur" value="5" min="2" max="10"></label>
 <label>Язык распознавания (PDF → Word)<select id="ocrLang"><option value="rus+eng">Русский + English</option><option value="eng">English</option><option value="kaz+rus+eng">Қазақша + Русский + English</option></select></label>
 <label>Улучшение скана<select id="ocrEnhance"><option value="auto">Автоматически (контраст)</option><option value="bw">Чёрно-белый режим</option><option value="off">Без обработки</option></select></label>
@@ -556,10 +557,13 @@ async function pdfToDocx(f){
 
 /* ---------- Оживление фото: плавная анимация кадра без ИИ ---------- */
 async function animateImage(f,o){
+ if(!f.file||f.file.size>20*1024*1024)throw U('Для оживления выберите фото размером не более 20 МБ.');
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw U('Ваш браузер не поддерживает запись видео. Попробуйте Chrome, Edge, Firefox или Safari последних версий.');
  const mt=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
  if(!mt)throw U('Браузер не умеет записывать видео в поддерживаемом формате.');
- const img=await loadImg(f.file),iw=img.naturalWidth||1024,ih=img.naturalHeight||1024,k=Math.min(1,1280/Math.max(iw,ih));
+ const img=await loadImg(f.file),iw=img.naturalWidth||1024,ih=img.naturalHeight||1024;
+ if(Math.max(iw,ih)>6000||iw*ih>40000000)throw U('Слишком большое разрешение фото. Максимум — 6000 px по длинной стороне и 40 мегапикселей. Уменьшите фото и попробуйте снова.');
+ const k=Math.min(1,1280/Math.max(iw,ih));
  const W=Math.max(2,Math.round(iw*k)&~1),H=Math.max(2,Math.round(ih*k)&~1);
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  const dur=Math.max(2,Math.min(10,+$('#animDur').value||5)),fx=$('#animFx').value;
