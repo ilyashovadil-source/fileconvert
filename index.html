@@ -221,9 +221,11 @@ body:is([data-mode=split],[data-mode=delpages]) :is(#all,#dlAll,[data-a=conv],#m
 <label>Страница PDF<select id="ps"><option value="a4">A4</option><option value="letter">Letter</option></select></label>
 <label>Ориентация<select id="or"><option value="p">Книжная</option><option value="l">Альбомная</option></select></label>
 <label>Поля (мм)<input type="number" id="mg" value="10" min="0" max="50"></label>
-<label>Эффект (оживление фото)<select id="animFx"><option value="zoomin">Плавное приближение</option><option value="zoomout">Плавное отдаление</option><option value="left">Панорама влево</option><option value="right">Панорама вправо</option><option value="up">Панорама вверх</option><option value="sway">Лёгкое покачивание</option></select></label>
+<label>Эффект (оживление фото)<select id="animFx"><option value="zoomin">Плавное приближение</option><option value="zoomout">Плавное отдаление</option><option value="left">Панорама влево</option><option value="right">Панорама вправо</option><option value="up">Панорама вверх</option><option value="sway">Лёгкое покачивание</option><option value="portrait">Портретный акцент</option></select></label>
 <label>Длительность видео, с<input type="number" id="animDur" value="5" min="2" max="10"></label>
 <label>Язык распознавания (PDF → Word)<select id="ocrLang"><option value="rus+eng">Русский + English</option><option value="eng">English</option><option value="kaz+rus+eng">Қазақша + Русский + English</option></select></label>
+<label>Улучшение скана<select id="ocrEnhance"><option value="auto">Автоматически (контраст)</option><option value="bw">Чёрно-белый режим</option><option value="off">Без обработки</option></select></label>
+<label>Качество OCR<select id="ocrScale"><option value="standard">Стандартное</option><option value="high" selected>Высокое (медленнее)</option></select></label>
 </div>
 <p style="font-size:12px;color:var(--mu);margin:10px 0 0">Прозрачность сохраняется только в PNG/WEBP; для JPG, BMP и PDF используется цвет фона (по умолчанию белый).</p>
 </div>
@@ -490,6 +492,30 @@ function docxBlob(pages){
  z.file('_rels/.rels',head+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
  z.file('word/document.xml',head+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>');
  return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+/* Подготовка отрисованной страницы перед OCR: grayscale/contrast и опциональный Otsu threshold. */
+function prepareOcrCanvas(source,mode){
+ if(mode==='off')return source;
+ const c=document.createElement('canvas');c.width=source.width;c.height=source.height;
+ const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(source,0,0);
+ const im=x.getImageData(0,0,c.width,c.height),d=im.data,hist=new Uint32Array(256);
+ for(let i=0;i<d.length;i+=4){
+  const g=Math.max(0,Math.min(255,Math.round(.299*d[i]+.587*d[i+1]+.114*d[i+2])));
+  hist[g]++;d[i]=d[i+1]=d[i+2]=g;
+ }
+ let threshold=180;
+ if(mode==='bw'){
+  const total=c.width*c.height;let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];
+  let sumB=0,wB=0,best=0;
+  for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=total-wB;if(!wF)break;sumB+=i*hist[i];const mB=sumB/wB,mF=(sum-sumB)/wF;const score=wB*wF*(mB-mF)*(mB-mF);if(score>best){best=score;threshold=i}}
+ }
+ for(let i=0;i<d.length;i+=4){
+  let v=d[i];
+  if(mode==='bw')v=v>threshold?255:0;
+  else v=Math.max(0,Math.min(255,Math.round((v-128)*1.28+128)));
+  d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;
+ }
+ x.putImageData(im,0,0);return c;
+}
 async function pdfToDocx(f){
  lib(window.pdfjsLib,'pdf.js');
  const pdf=await pdfjsLib.getDocument({data:await f.file.arrayBuffer()}).promise,pages=[];
@@ -501,14 +527,19 @@ async function pdfToDocx(f){
     if(++ocr>MAXOCR)throw U(`Для распознавания сканов лимит ${MAXOCR} страниц за раз. Разделите PDF на части.`);
     lib(window.Tesseract,'Tesseract.js');
     if(!worker){
-     try{worker=await Tesseract.createWorker($('#ocrLang').value||'rus+eng')}
+     try{worker=await Tesseract.createWorker($('#ocrLang').value||'rus+eng');
+     try{await worker.setParameters({preserve_interword_spaces:'1',user_defined_dpi:'300'})}catch(e){console.warn('OCR parameters',e)}}
      catch(e){console.error(e);throw U('Не удалось загрузить модуль распознавания текста. Проверьте подключение к интернету.')}}
-    const b=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.max(1.5,Math.min(3,1800/b.width))});
-    const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
-    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
-    await pg.render({canvasContext:x,viewport:vp}).promise;
+    const b=pg.getViewport({scale:1}),quality=$('#ocrScale')?.value||'high';
+    const target=quality==='high'?2400:1700,maxScale=quality==='high'?4:3.2;
+    const vp=pg.getViewport({scale:Math.max(1.5,Math.min(maxScale,target/b.width))});
+    const raw=document.createElement('canvas');raw.width=Math.ceil(vp.width);raw.height=Math.ceil(vp.height);
+    const rx=raw.getContext('2d',{willReadFrequently:true});rx.fillStyle='#fff';rx.fillRect(0,0,raw.width,raw.height);
+    await pg.render({canvasContext:rx,viewport:vp}).promise;
+    const c=prepareOcrCanvas(raw,$('#ocrEnhance')?.value||'auto');raw.width=raw.height=0;
     const r=await worker.recognize(c);
-    paras=r.data.text.split(/\n\s*\n/).map(s=>s.replace(/\s*\n\s*/g,' ').trim()).filter(Boolean);
+    f.ocrConfidence=f.ocrConfidence||[];f.ocrConfidence.push(Math.round(r.data.confidence||0));
+    paras=(r.data.text||'').replace(/\r/g,'').split(/\n\s*\n/).map(s=>s.replace(/[ \t]*\n[ \t]*/g,' ').trim()).filter(Boolean);
     c.width=c.height=0}
    if(paras.length)any=true;
    pages.push(paras);
@@ -528,14 +559,16 @@ async function animateImage(f,o){
  const dur=Math.max(2,Math.min(10,+$('#animDur').value||5)),fx=$('#animFx').value;
  const draw=t=>{
   const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;let s=1,tx=0,ty=0,rot=0;
+  const portrait=fx==='portrait',focusY=portrait?H*.43:H/2;
   if(fx==='zoomin')s=1+.18*e;
   else if(fx==='zoomout')s=1.18-.18*e;
   else if(fx==='left'){s=1.15;tx=(.5-e)*(s-1)*W}
   else if(fx==='right'){s=1.15;tx=(e-.5)*(s-1)*W}
   else if(fx==='up'){s=1.15;ty=(.5-e)*(s-1)*H}
+  else if(portrait){s=1+.12*e;tx=(.5-e)*W*.012;ty=(.5-e)*H*.008}
   else{s=1.1;const a=t*Math.PI*2;tx=Math.sin(a)*(s-1)*W*.3;ty=Math.cos(a)*(s-1)*H*.3;rot=Math.sin(a)*.01}
   x.setTransform(1,0,0,1,0,0);x.fillStyle=o.bg||'#000';x.fillRect(0,0,W,H);
-  x.setTransform(1,0,0,1,W/2+tx,H/2+ty);x.rotate(rot);x.scale(s,s);x.drawImage(img,-W/2,-H/2,W,H)};
+  x.setTransform(1,0,0,1,W/2+tx,focusY+ty);x.rotate(rot);x.scale(s,s);x.drawImage(img,-W/2,-focusY,W,H)};
  draw(0);
  const stream=c.captureStream(30),rec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:4000000}),chunks=[];
  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
@@ -926,7 +959,7 @@ $('#pgKeep').onclick=()=>savePages(true);
 
 const IMG=['jpg','jpeg','png','webp','bmp','gif','svg'],FM0='JPG, PNG, WEBP, GIF, BMP, SVG, PDF, DOCX, TXT, HTML, CSV, XLSX, PPTX, MP4, MOV, WEBM';
 const VNOTE=`<b>Ограничения:</b><ul><li>Звук достаётся прямо в браузере, видео никуда не отправляется.</li><li>Размер видео — до 300 МБ. Очень длинные записи (больше 1–2 часов) могут не поместиться в память устройства, тогда разделите их на части.</li><li>Форматы: MP4, M4V, MOV, WEBM, OGV. MKV и AVI открываются не во всех браузерах, это зависит от кодека.</li><li>Если в видео нет звуковой дорожки или оно защищено от копирования, получить аудио не выйдет.</li><li>MP3 кодируется со скоростью 96, 128 или 192 кбит/с в зависимости от ползунка «Качество» в настройках. WAV получается без сжатия и заметно больше по размеру.</li><li>Пока идёт обработка, не закрывайте вкладку. На слабых устройствах это может занять время.</li></ul>`;
-const PNOTE=`<b>Ограничения:</b><ul><li>Переносится только текст. Таблицы, картинки, колонки и оформление не сохраняются.</li><li>Если в PDF есть текстовый слой, текст берётся из него точно. Для сканов и фото страниц автоматически включается распознавание (OCR).</li><li>При первом распознавании браузер скачивает языковые данные (несколько МБ). Распознавание идёт медленно: на одну страницу может уйти десятки секунд, на слабых телефонах дольше.</li><li>За один раз распознаётся до 50 страниц-сканов. Большие файлы разделите на части.</li><li>Качество зависит от скана: нечёткие фото и рукописный текст распознаются плохо. Язык выбирается в настройках.</li><li>Файл остаётся на вашем устройстве, из интернета загружаются только библиотека и языковые данные.</li></ul>`;
+const PNOTE=`<b>Особенности:</b><ul><li>Текстовые PDF извлекаются напрямую; для сканов применяется OCR с повышенным разрешением и предварительным улучшением изображения.</li><li>В DOCX переносится распознанный текст с разбиением на абзацы. Сложные таблицы, изображения, колонки и исходное оформление пока не восстанавливаются.</li><li>Если в PDF есть текстовый слой, текст берётся из него точно. Для сканов и фото страниц автоматически включается распознавание (OCR).</li><li>При первом распознавании браузер скачивает языковые данные (несколько МБ). Распознавание идёт медленно: на одну страницу может уйти десятки секунд, на слабых телефонах дольше.</li><li>За один раз распознаётся до 50 страниц-сканов. Большие файлы разделите на части.</li><li>Качество зависит от скана: нечёткие фото и рукописный текст распознаются плохо. Язык выбирается в настройках.</li><li>Файл остаётся на вашем устройстве, из интернета загружаются только библиотека и языковые данные.</li></ul>`;
 const ANOTE=`<b>Как это работает и ограничения:</b><ul><li>Это не ИИ: люди и предметы на фото не двигаются. Плавно движется сам кадр: приближение, панорама или лёгкое покачивание.</li><li>Видео записывается в браузере в реальном времени: 5 секунд ролика это 5 секунд ожидания. Не сворачивайте вкладку и не переключайтесь на другие, иначе запись может зависнуть.</li><li>Формат: WebM в Chrome, Edge и Firefox, MP4 в Safari. Для некоторых соцсетей WebM нужно дополнительно конвертировать.</li><li>Размер видео до 1280 пикселей по длинной стороне, без звука.</li><li>Эффект и длительность (от 2 до 10 секунд) выбираются в настройках.</li><li>В старых браузерах запись видео не поддерживается.</li></ul>`;
 const MODES={
  convert:{t:'Конвертер файлов онлайн',s:'Изображения, PDF, документы и таблицы — прямо в браузере',btn:'Выбрать файл'},
