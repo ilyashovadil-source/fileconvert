@@ -358,7 +358,14 @@ mq.addEventListener('change',e=>{if(!saved)setTheme(e.matches?'dark':'light')});
 $('#theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';saved=t;setTheme(t);try{localStorage.setItem('fc-theme',t)}catch(e){}};
 
 /* ---------- image helpers ---------- */
-async function browserImageFile(file){\n  const ext=(file.name.match(/\\.([^.]+)$/)||[])[1]?.toLowerCase()||'';\n  if(ext!=='heic'&&ext!=='heif'&&file.type!=='image/heic'&&file.type!=='image/heif')return file;\n  lib(window.heic2any,'HEIC/HEIF');\n  try{const converted=await heic2any({blob:file,toType:'image/jpeg',quality:.96});return Array.isArray(converted)?converted[0]:converted}\n  catch(e){console.error('HEIC decode',e);throw U('Не удалось открыть HEIC. Попробуйте другой файл или обновите браузер.')}\n}\nfunction loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();
+async function browserImageFile(file){
+  const ext=(file.name.match(/\.([^.]+)$/)||[])[1]?.toLowerCase()||'';
+  if(ext!=='heic'&&ext!=='heif'&&file.type!=='image/heic'&&file.type!=='image/heif')return file;
+  lib(window.heic2any,'HEIC/HEIF');
+  try{const converted=await heic2any({blob:file,toType:'image/jpeg',quality:.96});return Array.isArray(converted)?converted[0]:converted}
+  catch(e){console.error('HEIC decode',e);throw U('Не удалось открыть HEIC. Попробуйте другой файл или обновите браузер.')}
+}
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();
  i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};i.src=u})}
 async function toCanvas(file,o,t){
  const img=await loadImg(await browserImageFile(file)),iw=img.naturalWidth||1024,ih=img.naturalHeight||1024;
@@ -967,7 +974,8 @@ const VNOTE=`<b>Ограничения:</b><ul><li>Звук достаётся �
 const PNOTE=`<b>Особенности:</b><ul><li>Текстовые PDF извлекаются напрямую; для сканов применяется OCR с повышенным разрешением и предварительным улучшением изображения.</li><li>В DOCX переносится распознанный текст с разбиением на абзацы. Сложные таблицы, изображения, колонки и исходное оформление пока не восстанавливаются.</li><li>Если в PDF есть текстовый слой, текст берётся из него точно. Для сканов и фото страниц автоматически включается распознавание (OCR).</li><li>При первом распознавании браузер скачивает языковые данные (несколько МБ). Распознавание идёт медленно: на одну страницу может уйти десятки секунд, на слабых телефонах дольше.</li><li>За один раз распознаётся до 50 страниц-сканов. Большие файлы разделите на части.</li><li>Качество зависит от скана: нечёткие фото и рукописный текст распознаются плохо. Язык выбирается в настройках.</li><li>Файл остаётся на вашем устройстве, из интернета загружаются только библиотека и языковые данные.</li></ul>`;
 const ANOTE=`<b>Как это работает и ограничения:</b><ul><li>Это не ИИ: люди и предметы на фото не двигаются. Плавно движется сам кадр: приближение, панорама или лёгкое покачивание.</li><li>Видео записывается в браузере в реальном времени: 5 секунд ролика это 5 секунд ожидания. Не сворачивайте вкладку и не переключайтесь на другие, иначе запись может зависнуть.</li><li>Формат: WebM в Chrome, Edge и Firefox, MP4 в Safari. Для некоторых соцсетей WebM нужно дополнительно конвертировать.</li><li>Размер видео до 1280 пикселей по длинной стороне, без звука.</li><li>Эффект и длительность (от 2 до 10 секунд) выбираются в настройках.</li><li>В старых браузерах запись видео не поддерживается.</li></ul>`;
 const MODES={
- convert:{t:'Конвертер файлов онлайн',s:'Изображения, PDF, документы и таблицы — прямо в браузере',btn:'Выбрать файл'},\n  heic2jpg:{t:'HEIC в JPG',s:'Конвертируйте фотографии с iPhone из HEIC/HEIF в JPG прямо в браузере.',ext:['heic','heif'],target:'jpg',btn:'Выбрать HEIC фото',note:'<b>Конфиденциальность:</b> фото обрабатывается на вашем устройстве и не отправляется на сервер. При первом использовании браузер загрузит модуль для чтения HEIC.'},
+ convert:{t:'Конвертер файлов онлайн',s:'Изображения, PDF, документы и таблицы — прямо в браузере',btn:'Выбрать файл'},
+  heic2jpg:{t:'HEIC в JPG',s:'Конвертируйте фотографии с iPhone из HEIC/HEIF в JPG прямо в браузере.',ext:['heic','heif'],target:'jpg',btn:'Выбрать HEIC фото',note:'<b>Конфиденциальность:</b> фото обрабатывается на вашем устройстве и не отправляется на сервер. При первом использовании браузер загрузит модуль для чтения HEIC.'},
  merge:{t:'Объединить PDF',s:'Соедините несколько PDF в один файл. Порядок меняйте стрелками ◀ ▶.',ext:['pdf'],btn:'Выбрать PDF файлы'},
  split:{t:'Разделить PDF',s:'Разбейте PDF на отдельные страницы или извлеките нужные диапазоны.',ext:['pdf'],one:1,btn:'Выбрать PDF файл'},
  jpg2pdf:{t:'JPG в PDF',s:'Преобразуйте изображения в один PDF-документ.',ext:IMG,target:'pdf',btn:'Выбрать изображения'},
