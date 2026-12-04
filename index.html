@@ -19,6 +19,7 @@
 <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <style>
 :root{--bg:#f5f7fb;--card:#fff;--menu:#fff;--tx:#172033;--mu:#65718a;--bd:#e3e8f1;--ac:#4f46e5;--ac2:#7c3aed;--ok:#168653;--er:#dc3545;--sh:0 12px 32px rgba(25,38,70,.07);--scene:none;--veil:0}
 :root[data-theme=dark]{--bg:#0c1220;--card:#141d2e;--menu:#182338;--tx:#edf2ff;--mu:#9eabc2;--bd:#29364d;--ac:#818cf8;--ac2:#a78bfa;--ok:#4ade80;--er:#fb7185;--sh:0 14px 36px rgba(0,0,0,.24)}
@@ -184,7 +185,7 @@ body:is([data-mode=split],[data-mode=delpages]) :is(#all,#dlAll,[data-a=conv],#m
 <button class="nb" data-mode="animate">Оживить фото</button>
 <div class="dd"><button class="nb ddb">Конвертировать<s></s></button>
 <div class="menu">
-<div><h4>В PDF</h4><button data-mode="jpg2pdf">JPG в PDF</button><button data-mode="html2pdf">HTML в PDF</button><button data-mode="txt2pdf">TXT в PDF</button></div>
+<div><h4>В PDF</h4><button data-mode="heic2jpg">HEIC в JPG</button><button data-mode="jpg2pdf">JPG в PDF</button><button data-mode="html2pdf">HTML в PDF</button><button data-mode="txt2pdf">TXT в PDF</button></div>
 <div><h4>Из PDF</h4><button data-mode="pdf2jpg">PDF в JPG</button><button data-mode="pdf2png">PDF в PNG</button><button data-mode="pdf2docx">PDF в Word</button></div>
 <div><h4>Документы</h4><button data-mode="docx2txt">Word в TXT</button><button data-mode="docx2html">Word в HTML</button><button data-mode="xlsx2csv">Excel в CSV</button><button data-mode="csv2xlsx">CSV в Excel</button></div>
 </div></div>
@@ -322,8 +323,8 @@ body:is([data-mode=split],[data-mode=delpages]) :is(#all,#dlAll,[data-a=conv],#m
 <script>
 'use strict';
 const $=s=>document.querySelector(s), esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KIND={jpg:'img',jpeg:'img',png:'img',webp:'img',gif:'img',bmp:'img',svg:'img',pdf:'pdf',txt:'txt',html:'html',htm:'html',csv:'csv',xlsx:'xlsx',docx:'docx',pptx:'pptx',mp4:'video',m4v:'video',mov:'video',webm:'video',ogv:'video',mkv:'video',avi:'video'};
-const TG={img:['png','jpg','webp','bmp','pdf','webm'],pdf:['png','jpg','docx'],txt:['pdf'],html:['txt','pdf'],csv:['xlsx','pdf'],xlsx:['csv','pdf'],docx:['txt','html','pdf'],pptx:[],video:['mp3','wav']};
+const KIND={jpg:'img',jpeg:'img',png:'img',webp:'img',gif:'img',bmp:'img',svg:'img',heic:'img',heif:'img',pdf:'pdf',txt:'txt',html:'html',htm:'html',csv:'csv',xlsx:'xlsx',docx:'docx',pptx:'pptx',mp4:'video',m4v:'video',mov:'video',webm:'video',ogv:'video',mkv:'video',avi:'video'};
+const TG={img:['jpg','png','webp','bmp','pdf','webm'], pdf:['png','jpg','docx'],txt:['pdf'],html:['txt','pdf'],csv:['xlsx','pdf'],xlsx:['csv','pdf'],docx:['txt','html','pdf'],pptx:[],video:['mp3','wav']};
 const MIME={png:'image/png',jpg:'image/jpeg',webp:'image/webp',bmp:'image/bmp'};
 const MERGE_T=new Set(['pdf','txt','html','xlsx']); /* форматы, которые можно собрать в один файл */
 const UNSUP='Этот формат пока не поддерживается для локальной конвертации.';
@@ -357,10 +358,10 @@ mq.addEventListener('change',e=>{if(!saved)setTheme(e.matches?'dark':'light')});
 $('#theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';saved=t;setTheme(t);try{localStorage.setItem('fc-theme',t)}catch(e){}};
 
 /* ---------- image helpers ---------- */
-function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();
+async function browserImageFile(file){\n  const ext=(file.name.match(/\\.([^.]+)$/)||[])[1]?.toLowerCase()||'';\n  if(ext!=='heic'&&ext!=='heif'&&file.type!=='image/heic'&&file.type!=='image/heif')return file;\n  lib(window.heic2any,'HEIC/HEIF');\n  try{const converted=await heic2any({blob:file,toType:'image/jpeg',quality:.96});return Array.isArray(converted)?converted[0]:converted}\n  catch(e){console.error('HEIC decode',e);throw U('Не удалось открыть HEIC. Попробуйте другой файл или обновите браузер.')}\n}\nfunction loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();
  i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};i.src=u})}
 async function toCanvas(file,o,t){
- const img=await loadImg(file),iw=img.naturalWidth||1024,ih=img.naturalHeight||1024;
+ const img=await loadImg(await browserImageFile(file)),iw=img.naturalWidth||1024,ih=img.naturalHeight||1024;
  let w=o.w,h=o.h;
  if(!w&&!h){w=iw;h=ih}
  else if(o.keep){const s=w&&h?Math.min(w/iw,h/ih):w?w/iw:h/ih;w=Math.round(iw*s);h=Math.round(ih*s)}
@@ -555,7 +556,7 @@ async function animateImage(f,o){
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw U('Ваш браузер не поддерживает запись видео. Попробуйте Chrome, Edge, Firefox или Safari последних версий.');
  const mt=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
  if(!mt)throw U('Браузер не умеет записывать видео в поддерживаемом формате.');
- const img=await loadImg(f.file),iw=img.naturalWidth||1024,ih=img.naturalHeight||1024;
+ const img=await loadImg(await browserImageFile(f.file)),iw=img.naturalWidth||1024,ih=img.naturalHeight||1024;
  if(Math.max(iw,ih)>6000||iw*ih>40000000)throw U('Слишком большое разрешение фото. Максимум — 6000 px по длинной стороне и 40 мегапикселей. Уменьшите фото и попробуйте снова.');
  const k=Math.min(1,1280/Math.max(iw,ih));
  const W=Math.max(2,Math.round(iw*k)&~1),H=Math.max(2,Math.round(ih*k)&~1);
@@ -709,7 +710,7 @@ function addFiles(list){
  else if(cur==='delpages'&&added[0]&&added[0].kind==='pdf')openPages(added[0]);
  else if(added.length&&cur!=='merge')openConvertDialog()}
 function removeF(id){const f=files.find(x=>x.id===id);if(!f)return;resetCombined();freeRes(f);f.url&&URL.revokeObjectURL(f.url);files=files.filter(x=>x!==f);render()}
-const ICON={pdf:'📕',docx:'📘',xlsx:'📗',csv:'📗',txt:'📝',html:'🌐',pptx:'📙',video:'🎬'};
+const ICON={img:'🖼️',pdf:'📕',docx:'📘',xlsx:'📗',csv:'📗',txt:'📝',html:'🌐',pptx:'📙',video:'🎬'};
 function cardHTML(f,i,inDlg){
  const thumb=`<div class="gt">${f.url?`<img src="${f.url}" alt="">`:(ICON[f.kind]||'📄')}<span class="gtag">${f.ext}</span><span class="gi">${i+1}</span></div>`;
  let st='Готов к конвертации',cl='';
@@ -961,12 +962,12 @@ $('#pgKeep').onclick=()=>savePages(true);
 
 /* ---------- режимы / навигация ---------- */
 
-const IMG=['jpg','jpeg','png','webp','bmp','gif','svg'],FM0='JPG, PNG, WEBP, GIF, BMP, SVG, PDF, DOCX, TXT, HTML, CSV, XLSX, PPTX, MP4, MOV, WEBM';
+const IMG=['jpg','jpeg','png','webp','bmp','gif','svg','heic','heif'],FM0='JPG, PNG, WEBP, GIF, BMP, SVG, HEIC, HEIF, PDF, DOCX, TXT, HTML, CSV, XLSX, PPTX, MP4, MOV, WEBM';
 const VNOTE=`<b>Ограничения:</b><ul><li>Звук достаётся прямо в браузере, видео никуда не отправляется.</li><li>Размер видео — до 300 МБ. Очень длинные записи (больше 1–2 часов) могут не поместиться в память устройства, тогда разделите их на части.</li><li>Форматы: MP4, M4V, MOV, WEBM, OGV. MKV и AVI открываются не во всех браузерах, это зависит от кодека.</li><li>Если в видео нет звуковой дорожки или оно защищено от копирования, получить аудио не выйдет.</li><li>MP3 кодируется со скоростью 96, 128 или 192 кбит/с в зависимости от ползунка «Качество» в настройках. WAV получается без сжатия и заметно больше по размеру.</li><li>Пока идёт обработка, не закрывайте вкладку. На слабых устройствах это может занять время.</li></ul>`;
 const PNOTE=`<b>Особенности:</b><ul><li>Текстовые PDF извлекаются напрямую; для сканов применяется OCR с повышенным разрешением и предварительным улучшением изображения.</li><li>В DOCX переносится распознанный текст с разбиением на абзацы. Сложные таблицы, изображения, колонки и исходное оформление пока не восстанавливаются.</li><li>Если в PDF есть текстовый слой, текст берётся из него точно. Для сканов и фото страниц автоматически включается распознавание (OCR).</li><li>При первом распознавании браузер скачивает языковые данные (несколько МБ). Распознавание идёт медленно: на одну страницу может уйти десятки секунд, на слабых телефонах дольше.</li><li>За один раз распознаётся до 50 страниц-сканов. Большие файлы разделите на части.</li><li>Качество зависит от скана: нечёткие фото и рукописный текст распознаются плохо. Язык выбирается в настройках.</li><li>Файл остаётся на вашем устройстве, из интернета загружаются только библиотека и языковые данные.</li></ul>`;
 const ANOTE=`<b>Как это работает и ограничения:</b><ul><li>Это не ИИ: люди и предметы на фото не двигаются. Плавно движется сам кадр: приближение, панорама или лёгкое покачивание.</li><li>Видео записывается в браузере в реальном времени: 5 секунд ролика это 5 секунд ожидания. Не сворачивайте вкладку и не переключайтесь на другие, иначе запись может зависнуть.</li><li>Формат: WebM в Chrome, Edge и Firefox, MP4 в Safari. Для некоторых соцсетей WebM нужно дополнительно конвертировать.</li><li>Размер видео до 1280 пикселей по длинной стороне, без звука.</li><li>Эффект и длительность (от 2 до 10 секунд) выбираются в настройках.</li><li>В старых браузерах запись видео не поддерживается.</li></ul>`;
 const MODES={
- convert:{t:'Конвертер файлов онлайн',s:'Изображения, PDF, документы и таблицы — прямо в браузере',btn:'Выбрать файл'},
+ convert:{t:'Конвертер файлов онлайн',s:'Изображения, PDF, документы и таблицы — прямо в браузере',btn:'Выбрать файл'},\n  heic2jpg:{t:'HEIC в JPG',s:'Конвертируйте фотографии с iPhone из HEIC/HEIF в JPG прямо в браузере.',ext:['heic','heif'],target:'jpg',btn:'Выбрать HEIC фото',note:'<b>Конфиденциальность:</b> фото обрабатывается на вашем устройстве и не отправляется на сервер. При первом использовании браузер загрузит модуль для чтения HEIC.'},
  merge:{t:'Объединить PDF',s:'Соедините несколько PDF в один файл. Порядок меняйте стрелками ◀ ▶.',ext:['pdf'],btn:'Выбрать PDF файлы'},
  split:{t:'Разделить PDF',s:'Разбейте PDF на отдельные страницы или извлеките нужные диапазоны.',ext:['pdf'],one:1,btn:'Выбрать PDF файл'},
  jpg2pdf:{t:'JPG в PDF',s:'Преобразуйте изображения в один PDF-документ.',ext:IMG,target:'pdf',btn:'Выбрать изображения'},
