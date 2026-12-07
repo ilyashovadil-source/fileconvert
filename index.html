@@ -1073,7 +1073,7 @@ setMode(window.FC_MODE||location.hash.slice(1));
  }
  const labels = {en:"English",ru:"Русский",kk:"Қазақша",es:"Español",fr:"Français",de:"Deutsch",pt:"Português",zh:"中文",ar:"العربية",hi:"हिन्दी",ja:"日本語"};
  const supported = new Set(langs);
- const aliases = {zh:"zh",zh-cn:"zh",zh-tw:"zh",pt-br:"pt",pt-pt:"pt",kk-kz:"kk",ru-ru:"ru",en-us:"en",en-gb:"en",es-es:"es",fr-fr:"fr",de-de:"de",ar-sa:"ar",hi-in:"hi",ja-jp:"ja"};
+ const aliases = {zh:"zh","zh-cn":"zh","zh-tw":"zh","pt-br":"pt","pt-pt":"pt","kk-kz":"kk","ru-ru":"ru","en-us":"en","en-gb":"en","es-es":"es","fr-fr":"fr","de-de":"de","ar-sa":"ar","hi-in":"hi","ja-jp":"ja"};
  function detect(){
    const candidates = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]);
    for (const raw of candidates) {
@@ -1085,15 +1085,17 @@ setMode(window.FC_MODE||location.hash.slice(1));
  }
  const select = document.getElementById("languageSelect");
  let current = "en";
+ const originalText = new WeakMap(), renderedText = new WeakMap(), originalAttrs = new WeakMap(), renderedAttrs = new WeakMap();
  function translateTextNode(node){
-   const original = node.nodeValue;
-   const trimmed = original.trim();
+   const value = node.nodeValue;
+   if (!originalText.has(node) || (renderedText.has(node) && value !== renderedText.get(node))) originalText.set(node,value);
+   const source = originalText.get(node), trimmed = source.trim();
    if (!trimmed) return;
-   const translated = (dictionaries[current] && dictionaries[current][trimmed]);
-   if (translated && translated !== trimmed) {
-     const start = original.match(/^\s*/)[0], end = original.match(/\s*$/)[0];
-     node.nodeValue = start + translated + end;
-   }
+   const translated = (dictionaries[current] && dictionaries[current][trimmed]) || trimmed;
+   const leading = source.match(/^\\s*/)[0], trailing = source.match(/\\s*$/)[0];
+   const result = leading + translated + trailing;
+   if (node.nodeValue !== result) node.nodeValue = result;
+   renderedText.set(node,result);
  }
  function translateTree(root){
    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -1101,9 +1103,14 @@ setMode(window.FC_MODE||location.hash.slice(1));
    nodes.forEach(translateTextNode);
    if (root.querySelectorAll) {
      root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el=>{
+       let originals=originalAttrs.get(el), rendered=renderedAttrs.get(el);
+       if(!originals){originals={};rendered={};originalAttrs.set(el,originals);renderedAttrs.set(el,rendered)}
        for (const attr of ["placeholder","title","aria-label"]) {
          const value=el.getAttribute(attr);
-         if(value && dictionaries[current][value]) el.setAttribute(attr,dictionaries[current][value]);
+         if(value===null) continue;
+         if(!(attr in originals) || (attr in rendered && value!==rendered[attr])) originals[attr]=value;
+         const translated=dictionaries[current][originals[attr]] || originals[attr];
+         el.setAttribute(attr,translated); rendered[attr]=translated;
        }
      });
    }
