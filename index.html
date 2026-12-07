@@ -171,6 +171,7 @@ body:is([data-mode=split],[data-mode=delpages]) :is(#all,#dlAll,[data-a=conv],#m
 .pc.del{border-color:var(--er);box-shadow:0 0 0 2px var(--er)}
 .pc.del::after{content:"✓";position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:99px;background:var(--er);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
 @media(max-width:600px){#pagesDlg{width:100vw;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;border:0}.convert-note{margin:10px 16px 0}}
+.compress-panel{display:none;max-width:860px;margin:18px auto}body[data-mode=compress] .compress-panel{display:block}body[data-mode=compress] #drop,body[data-mode=compress] #modeNote,body[data-mode=compress] #optsCard,body[data-mode=compress] #listCard,body[data-mode=compress] #mergeBig,body[data-mode=compress] #all,body[data-mode=compress] #dlAll{display:none!important}#compressDownload{display:inline-block;text-decoration:none}
 </style>
 </head>
 <body>
@@ -182,7 +183,7 @@ body:is([data-mode=split],[data-mode=delpages]) :is(#all,#dlAll,[data-a=conv],#m
 <button class="nb" data-mode="split">Разделить PDF</button>
 <button class="nb" data-mode="delpages">Удалить страницы</button>
 <button class="nb" data-mode="video2audio">Видео в аудио</button>
-<button class="nb" data-mode="animate">Оживить фото</button>
+<button class="nb" data-mode="compress">Сжать файл</button>
 <div class="dd"><button class="nb ddb">Конвертировать<s></s></button>
 <div class="menu">
 <div><h4>В PDF</h4><button data-mode="heic2jpg">HEIC в JPG</button><button data-mode="jpg2pdf">JPG в PDF</button><button data-mode="html2pdf">HTML в PDF</button><button data-mode="txt2pdf">TXT в PDF</button></div>
@@ -206,7 +207,7 @@ body:is([data-mode=split],[data-mode=delpages]) :is(#all,#dlAll,[data-a=conv],#m
 <p class="fm" id="fmts">JPG, PNG, WEBP, GIF, BMP, SVG, PDF, DOCX, TXT, HTML, CSV, XLSX, PPTX, MP4, MOV, WEBM</p>
 </div>
 
-<div class="note hide" id="modeNote"></div>
+<div class="note hide" id="modeNote"></div><section class="card compress-panel" id="compressPanel"><h3>🗜️ Сжатие файлов</h3><p style="color:var(--mu)">Уменьшите размер изображения или PDF. Обработка выполняется прямо в браузере.</p><div class="opts"><label>Файл (JPG, PNG, WEBP, PDF)<input type="file" id="compressInput" accept="image/jpeg,image/png,image/webp,application/pdf"></label><label>Желаемый размер (КБ)<input type="number" id="compressTarget" min="10" max="500000" value="500"></label></div><p class="fm" id="compressOriginal">Выберите файл для начала</p><div class="act" style="margin-top:14px"><button class="btn pr" id="compressGo" disabled>Сжать файл</button><a class="btn hide" id="compressDownload" download>Скачать результат</a></div><p class="fm" id="compressStatus" role="status"></p><p class="fm">Целевой размер — ориентир, а не гарантия: результат зависит от содержимого и допустимого качества.</p></section>
 
 <details class="card" id="optsCard">
 <summary>⚙️ Настройки</summary>
@@ -222,9 +223,6 @@ body:is([data-mode=split],[data-mode=delpages]) :is(#all,#dlAll,[data-a=conv],#m
 <label>Страница PDF<select id="ps"><option value="a4">A4</option><option value="letter">Letter</option></select></label>
 <label>Ориентация<select id="or"><option value="p">Книжная</option><option value="l">Альбомная</option></select></label>
 <label>Поля (мм)<input type="number" id="mg" value="10" min="0" max="50"></label>
-<label>Эффект (оживление фото)<select id="animFx"><option value="zoomin">Плавное приближение</option><option value="zoomout">Плавное отдаление</option><option value="left">Панорама влево</option><option value="right">Панорама вправо</option><option value="up">Панорама вверх</option><option value="sway">Лёгкое покачивание</option><option value="portrait">Портретный акцент</option></select></label>
-<p class="hint" style="margin:6px 0 12px;font-size:13px;line-height:1.45;color:var(--muted,#666)">Важно: сейчас доступны эффекты движения камеры. Настоящие моргание, улыбка и поворот головы с помощью генеративного ИИ пока не поддерживаются. Обработка выполняется в браузере, без загрузки фото на наш сервер. Для видео используйте фото до 20 МБ и не более 40 Мп (максимальная сторона — 6000 px).</p>
-<label>Длительность видео, с<input type="number" id="animDur" value="5" min="2" max="10"></label>
 <label>Язык распознавания (PDF → Word)<select id="ocrLang"><option value="rus+eng">Русский + English</option><option value="eng">English</option><option value="kaz+rus+eng">Қазақша + Русский + English</option></select></label>
 <label>Улучшение скана<select id="ocrEnhance"><option value="auto">Автоматически (контраст)</option><option value="bw">Чёрно-белый режим</option><option value="off">Без обработки</option></select></label>
 <label>Качество OCR<select id="ocrScale"><option value="standard">Стандартное</option><option value="high" selected>Высокое (медленнее)</option></select></label>
@@ -260,7 +258,7 @@ body:is([data-mode=split],[data-mode=delpages]) :is(#all,#dlAll,[data-a=conv],#m
 <div><h2>📄 PDF</h2><p>PDF → PNG/JPG, изображения и TXT → PDF, объединение, разделение и удаление страниц PDF, звук из видео.</p></div>
 <div><h2>📊 Таблицы и документы</h2><p>CSV ⇄ XLSX, DOCX → TXT/HTML, HTML → TXT/PDF.</p></div>
 </div>
-<nav class="tools" aria-label="Инструменты"><b>Инструменты</b><a href="jpg-v-pdf.html">JPG в PDF</a><a href="pdf-v-jpg.html">PDF в JPG</a><a href="pdf-v-png.html">PDF в PNG</a><a href="html-v-pdf.html">HTML в PDF</a><a href="txt-v-pdf.html">TXT в PDF</a><a href="word-v-txt.html">Word в TXT</a><a href="word-v-html.html">Word в HTML</a><a href="excel-v-csv.html">Excel в CSV</a><a href="csv-v-excel.html">CSV в Excel</a><a href="obedinit-pdf.html">Объединить PDF</a><a href="razdelit-pdf.html">Разделить PDF</a><a href="video-v-audio.html">Видео в аудио</a><a href="udalit-stranicy-pdf.html">Удалить страницы PDF</a><a href="pdf-v-word.html">PDF в Word</a><a href="ozhivit-foto.html">Оживление фото</a><br><a href="privacy.html">Политика конфиденциальности</a></nav>
+<nav class="tools" aria-label="Инструменты"><b>Инструменты</b><a href="jpg-v-pdf.html">JPG в PDF</a><a href="pdf-v-jpg.html">PDF в JPG</a><a href="pdf-v-png.html">PDF в PNG</a><a href="html-v-pdf.html">HTML в PDF</a><a href="txt-v-pdf.html">TXT в PDF</a><a href="word-v-txt.html">Word в TXT</a><a href="word-v-html.html">Word в HTML</a><a href="excel-v-csv.html">Excel в CSV</a><a href="csv-v-excel.html">CSV в Excel</a><a href="obedinit-pdf.html">Объединить PDF</a><a href="razdelit-pdf.html">Разделить PDF</a><a href="video-v-audio.html">Видео в аудио</a><a href="udalit-stranicy-pdf.html">Удалить страницы PDF</a><a href="pdf-v-word.html">PDF в Word</a><br><a href="privacy.html">Политика конфиденциальности</a></nav>
 <footer>FileConvert · Бесплатный конвертер файлов. Обработка выполняется локально в браузере; для загрузки библиотек требуется интернет.</footer>
 </div>
 
@@ -557,46 +555,6 @@ async function pdfToDocx(f){
  if(!any)throw U('Текст не найден: страницы пустые или изображение слишком нечёткое.');
  return docxBlob(pages)}
 
-/* ---------- Оживление фото: плавная анимация кадра без ИИ ---------- */
-async function animateImage(f,o){
- if(!f.file||f.file.size>20*1024*1024)throw U('Для оживления выберите фото размером не более 20 МБ.');
- if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw U('Ваш браузер не поддерживает запись видео. Попробуйте Chrome, Edge, Firefox или Safari последних версий.');
- const mt=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
- if(!mt)throw U('Браузер не умеет записывать видео в поддерживаемом формате.');
- const img=await loadImg(await browserImageFile(f.file)),iw=img.naturalWidth||1024,ih=img.naturalHeight||1024;
- if(Math.max(iw,ih)>6000||iw*ih>40000000)throw U('Слишком большое разрешение фото. Максимум — 6000 px по длинной стороне и 40 мегапикселей. Уменьшите фото и попробуйте снова.');
- const k=Math.min(1,1280/Math.max(iw,ih));
- const W=Math.max(2,Math.round(iw*k)&~1),H=Math.max(2,Math.round(ih*k)&~1);
- const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
- const dur=Math.max(2,Math.min(10,+$('#animDur').value||5)),fx=$('#animFx').value;
- const draw=t=>{
-  const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;let s=1,tx=0,ty=0,rot=0;
-  const portrait=fx==='portrait',focusY=portrait?H*.43:H/2;
-  if(fx==='zoomin')s=1+.18*e;
-  else if(fx==='zoomout')s=1.18-.18*e;
-  else if(fx==='left'){s=1.15;tx=(.5-e)*(s-1)*W}
-  else if(fx==='right'){s=1.15;tx=(e-.5)*(s-1)*W}
-  else if(fx==='up'){s=1.15;ty=(.5-e)*(s-1)*H}
-  else if(portrait){s=1+.12*e;tx=(.5-e)*W*.012;ty=(.5-e)*H*.008}
-  else{s=1.1;const a=t*Math.PI*2;tx=Math.sin(a)*(s-1)*W*.3;ty=Math.cos(a)*(s-1)*H*.3;rot=Math.sin(a)*.01}
-  x.setTransform(1,0,0,1,0,0);x.fillStyle=o.bg||'#000';x.fillRect(0,0,W,H);
-  x.setTransform(1,0,0,1,W/2+tx,focusY+ty);x.rotate(rot);x.scale(s,s);x.drawImage(img,-W/2,-focusY,W,H)};
- draw(0);
- const stream=c.captureStream(30),rec=new MediaRecorder(stream,{mimeType:mt,videoBitsPerSecond:4000000}),chunks=[];
- rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
- const stopped=new Promise(r=>{rec.onstop=r});
- rec.start(250);
- const t0=performance.now();let lastP=-10;
- await new Promise(res=>{const step=now=>{
-  const t=Math.min(1,(now-t0)/(dur*1000));draw(t);
-  const p=Math.round(t*100);if(p-lastP>=5){lastP=p;f.p=p;render()}
-  t<1?requestAnimationFrame(step):res()};requestAnimationFrame(step)});
- await new Promise(r=>setTimeout(r,150));
- rec.stop();await stopped;stream.getTracks().forEach(tr=>tr.stop());
- const type=mt.split(';')[0];
- if(!chunks.length)throw U('Не удалось записать видео. Попробуйте другой браузер.');
- return {blob:new Blob(chunks,{type}),ext:type.includes('mp4')?'mp4':'webm'}}
-
 /* ---------- conversion core ---------- */
 
 
@@ -606,7 +564,6 @@ async function run(f){
  if(f.kind==='pptx')throw U(UNSUP);
  if(f.kind==='video')return out(await videoAudio(f,t,o),t);
  if(t==='pdf'&&['docx','csv','xlsx'].includes(f.kind))return out(await textPdf(await extractText(f),o));
- if(f.kind==='img'&&t==='webm'){const r=await animateImage(f,o);return [{blob:r.blob,name:base+'.'+r.ext}]}
  if(f.kind==='img'){
   if(t==='pdf')return out(await imgsPdf([f],o));
   const c=await toCanvas(f.file,o,t);
@@ -753,7 +710,7 @@ function renderConvertDialog(){
  const canAssemble=total>=2&&files.every(f=>mergeKinds.includes(f.kind));
  $('#convertAssemble').disabled=!canAssemble||busy;
  $('#convertAssemble').title=canAssemble?'Собрать файлы в один PDF':'Нужны минимум два файла поддерживаемых форматов: PDF, изображения, TXT, HTML, DOCX, CSV или XLSX';
- const cn=$('#convertNote');if(cn){const hv=files.some(f=>f.kind==='video'),hd=files.some(f=>f.kind==='pdf'&&f.target==='docx'),tx=[];if(hv)tx.push('Видео в аудио: размер файла до 300 МБ, очень длинные записи (1–2 часа и больше) могут не обработаться. MKV и AVI поддерживаются не всеми браузерами.');if(hd)tx.push('PDF в Word: переносится только текст, без таблиц и картинок. Сканы распознаются автоматически (до 50 страниц, язык выбирается в настройках, это медленно).');if(files.some(f=>f.kind==='img'&&f.target==='webm'))tx.push('Оживление фото: видео записывается в реальном времени, не сворачивайте вкладку. Это плавное движение кадра, без ИИ.');cn.classList.toggle('hide',!tx.length);cn.textContent=tx.join(' ')}
+ const cn=$('#convertNote');if(cn){const hv=files.some(f=>f.kind==='video'),hd=files.some(f=>f.kind==='pdf'&&f.target==='docx'),tx=[];if(hv)tx.push('Видео в аудио: размер файла до 300 МБ, очень длинные записи (1–2 часа и больше) могут не обработаться. MKV и AVI поддерживаются не всеми браузерами.');if(hd)tx.push('PDF в Word: переносится только текст, без таблиц и картинок. Сканы распознаются автоматически (до 50 страниц, язык выбирается в настройках, это медленно).');cn.classList.toggle('hide',!tx.length);cn.textContent=tx.join(' ')}
  $('#convertCount').textContent=`Файлов: ${total} · Готово: ${done}`;
  $('#convertStart').disabled=!ready||busy;
  $('#convertStart').textContent=busy?'Обработка…':ready?'Конвертировать все':'Всё обработано';
@@ -972,7 +929,6 @@ $('#pgKeep').onclick=()=>savePages(true);
 const IMG=['jpg','jpeg','png','webp','bmp','gif','svg','heic','heif'],FM0='JPG, PNG, WEBP, GIF, BMP, SVG, HEIC, HEIF, PDF, DOCX, TXT, HTML, CSV, XLSX, PPTX, MP4, MOV, WEBM';
 const VNOTE=`<b>Ограничения:</b><ul><li>Звук достаётся прямо в браузере, видео никуда не отправляется.</li><li>Размер видео — до 300 МБ. Очень длинные записи (больше 1–2 часов) могут не поместиться в память устройства, тогда разделите их на части.</li><li>Форматы: MP4, M4V, MOV, WEBM, OGV. MKV и AVI открываются не во всех браузерах, это зависит от кодека.</li><li>Если в видео нет звуковой дорожки или оно защищено от копирования, получить аудио не выйдет.</li><li>MP3 кодируется со скоростью 96, 128 или 192 кбит/с в зависимости от ползунка «Качество» в настройках. WAV получается без сжатия и заметно больше по размеру.</li><li>Пока идёт обработка, не закрывайте вкладку. На слабых устройствах это может занять время.</li></ul>`;
 const PNOTE=`<b>Особенности:</b><ul><li>Текстовые PDF извлекаются напрямую; для сканов применяется OCR с повышенным разрешением и предварительным улучшением изображения.</li><li>В DOCX переносится распознанный текст с разбиением на абзацы. Сложные таблицы, изображения, колонки и исходное оформление пока не восстанавливаются.</li><li>Если в PDF есть текстовый слой, текст берётся из него точно. Для сканов и фото страниц автоматически включается распознавание (OCR).</li><li>При первом распознавании браузер скачивает языковые данные (несколько МБ). Распознавание идёт медленно: на одну страницу может уйти десятки секунд, на слабых телефонах дольше.</li><li>За один раз распознаётся до 50 страниц-сканов. Большие файлы разделите на части.</li><li>Качество зависит от скана: нечёткие фото и рукописный текст распознаются плохо. Язык выбирается в настройках.</li><li>Файл остаётся на вашем устройстве, из интернета загружаются только библиотека и языковые данные.</li></ul>`;
-const ANOTE=`<b>Как это работает и ограничения:</b><ul><li>Это не ИИ: люди и предметы на фото не двигаются. Плавно движется сам кадр: приближение, панорама или лёгкое покачивание.</li><li>Видео записывается в браузере в реальном времени: 5 секунд ролика это 5 секунд ожидания. Не сворачивайте вкладку и не переключайтесь на другие, иначе запись может зависнуть.</li><li>Формат: WebM в Chrome, Edge и Firefox, MP4 в Safari. Для некоторых соцсетей WebM нужно дополнительно конвертировать.</li><li>Размер видео до 1280 пикселей по длинной стороне, без звука.</li><li>Эффект и длительность (от 2 до 10 секунд) выбираются в настройках.</li><li>В старых браузерах запись видео не поддерживается.</li></ul>`;
 const MODES={
  convert:{t:'Конвертер файлов онлайн',s:'Изображения, PDF, документы и таблицы — прямо в браузере',btn:'Выбрать файл'},
   heic2jpg:{t:'HEIC в JPG',s:'Конвертируйте фотографии с iPhone из HEIC/HEIF в JPG прямо в браузере.',ext:['heic','heif'],target:'jpg',btn:'Выбрать HEIC фото',note:'<b>Конфиденциальность:</b> фото обрабатывается на вашем устройстве и не отправляется на сервер. При первом использовании браузер загрузит модуль для чтения HEIC.'},
@@ -987,7 +943,6 @@ const MODES={
  docx2html:{t:'Word в HTML',s:'Преобразуйте документ Word в веб-страницу.',ext:['docx'],target:'html',btn:'Выбрать Word файл'},
  xlsx2csv:{t:'Excel в CSV',s:'Каждый лист таблицы станет отдельным CSV.',ext:['xlsx'],target:'csv',btn:'Выбрать Excel файл'},
  csv2xlsx:{t:'CSV в Excel',s:'Преобразуйте CSV в таблицу XLSX.',ext:['csv'],target:'xlsx',btn:'Выбрать CSV файл'},
- animate:{t:'Оживление фото',s:'Превратите фото в короткое видео: плавное приближение, панорама, покачивание. Без ИИ.',ext:IMG,target:'webm',btn:'Выбрать фото',note:ANOTE},
  pdf2docx:{t:'PDF в Word',s:'Превратите PDF в документ Word. Сканы и фото страниц распознаются автоматически.',ext:['pdf'],target:'docx',btn:'Выбрать PDF файл',note:PNOTE},
  video2audio:{t:'Видео в аудио',s:'Достаньте звук из видео и сохраните его в MP3 или WAV.',ext:['mp4','m4v','mov','webm','ogv','mkv','avi'],target:'mp3',btn:'Выбрать видео',note:VNOTE},
  delpages:{t:'Удалить страницы PDF',s:'Отметьте ненужные страницы и сохраните PDF без них.',ext:['pdf'],one:1,btn:'Выбрать PDF файл'}};
@@ -1001,7 +956,7 @@ function setMode(m){
  const mn=$('#modeNote');mn.innerHTML=d.note||'';mn.classList.toggle('hide',!d.note);
  document.body.dataset.mode=m;if(!window.FC_MODE)document.title=(m==='convert'?'FileConvert — Конвертер файлов онлайн':d.t+' — FileConvert');
  document.querySelectorAll('header [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
- $('.dd').classList.toggle('on',!['convert','merge','split','video2audio','delpages','animate'].includes(m));
+ $('.dd').classList.toggle('on',!['convert','merge','split','video2audio','delpages','compress'].includes(m));
  $('#mergePdf').classList.toggle('pr',m==='merge');
  closeDD();
  if(!window.FC_MODE){try{history.replaceState(null,'','#'+(m==='convert'?'':m))}catch(e){}}
@@ -1024,6 +979,15 @@ dz.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
 ['dragover','drop'].forEach(n=>window.addEventListener(n,e=>e.preventDefault()));
 window.addEventListener('error',e=>console.error(e.message));
 window.addEventListener('unhandledrejection',e=>{e.preventDefault();console.error(e.reason)});
+
+const cInput=$('#compressInput'),cGo=$('#compressGo'),cTarget=$('#compressTarget');let cFile=null;
+function prettyBytes(n){return n>=1048576?(n/1048576).toFixed(2)+' МБ':(n/1024).toFixed(1)+' КБ'}
+cInput.onchange=()=>{cFile=cInput.files&&cInput.files[0];$('#compressDownload').classList.add('hide');$('#compressStatus').textContent='';cGo.disabled=!cFile;$('#compressOriginal').textContent=cFile?'Исходный размер: '+prettyBytes(cFile.size):'Выберите файл для начала'};
+async function canvasJpeg(c,q){return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(U('Ошибка изображения')),'image/jpeg',q))}
+async function compressImageFile(file,target){const img=await loadImg(await browserImageFile(file));let scale=1,best=null;for(let pass=0;pass<12;pass++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);for(const q of [.88,.76,.64,.52,.4,.3]){const b=await canvasJpeg(c,q);if(!best||b.size<best.size)best=b;if(b.size<=target)return b}c.width=c.height=0;scale*=.82}return best}
+async function compressPdfFile(file,target){lib(window.pdfjsLib,'pdf.js');lib(window.jspdf,'jsPDF');const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let best=null;for(const scale of [1.35,1.1,.9,.72,.55,.4]){const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4',compress:true});for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p),vp=page.getViewport({scale}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;const data=c.toDataURL('image/jpeg',.68),w=vp.width,h=vp.height;if(p>1)doc.addPage([w,h],w>h?'l':'p');else{doc.internal.pageSize.setWidth(w);doc.internal.pageSize.setHeight(h)}doc.addImage(data,'JPEG',0,0,w,h,undefined,'FAST');c.width=c.height=0}const b=doc.output('blob');if(!best||b.size<best.size)best=b;if(b.size<=target)return b}return best}
+cGo.onclick=async()=>{if(!cFile)return;const target=Math.max(10,Number(cTarget.value)||500)*1024;cGo.disabled=true;$('#compressStatus').textContent='Сжимаю…';try{const ext=cFile.name.split('.').pop().toLowerCase();let blob,name;if(cFile.type==='application/pdf'||ext==='pdf'){blob=await compressPdfFile(cFile,target);name=cFile.name.replace(/\.pdf$/i,'')+'-compressed.pdf'}else if(['image/jpeg','image/png','image/webp'].includes(cFile.type)||['jpg','jpeg','png','webp'].includes(ext)){blob=await compressImageFile(cFile,target);name=cFile.name.replace(/\.[^.]+$/,'')+'-compressed.jpg'}else throw U('Поддерживаются изображения JPG, PNG, WEBP и PDF.');const a=$('#compressDownload');a.href=URL.createObjectURL(blob);a.download=name;a.classList.remove('hide');$('#compressStatus').textContent='Готово: '+prettyBytes(cFile.size)+' → '+prettyBytes(blob.size)+(blob.size<=target?' · целевой размер достигнут':' · целевой размер не достигнут')}catch(e){console.error(e);$('#compressStatus').textContent=e.u?e.message:'Не удалось сжать файл.'}finally{cGo.disabled=false}};
+
 setMode(window.FC_MODE||location.hash.slice(1));
 </script>
 </body>
