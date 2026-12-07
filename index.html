@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <link rel="canonical" href="https://ilyashovadil-source.github.io/fileconvert/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FileConvert — Конвертер файлов онлайн</title>
-<meta name="description" content="Бесплатный браузерный конвертер изображений и документов. Конвертируйте JPG, PNG, WEBP, PDF и другие форматы прямо на устройстве.">
-<meta property="og:title" content="FileConvert — Конвертер файлов онлайн">
-<meta property="og:description" content="Бесплатный браузерный конвертер изображений и документов. Конвертируйте JPG, PNG, WEBP, PDF и другие форматы прямо на устройстве.">
+<title>Free Online File Converter — FileConvert</title>
+<meta name="description" content="Convert images and documents online for free. Convert HEIC, JPG, PNG, WEBP, PDF and more directly in your browser. Your files stay on your device.">
+<meta property="og:title" content="Free Online File Converter — FileConvert">
+<meta property="og:description" content="Convert images and documents online for free. Your files stay on your device.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236366f1'/%3E%3Cpath d='M9 16h14m-5-5 5 5-5 5' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -989,7 +989,8 @@ async function compressImageFile(file,target){const img=await loadImg(await brow
 async function compressPdfFile(file,target){lib(window.pdfjsLib,'pdf.js');lib(window.jspdf,'jsPDF');const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let best=null;for(const scale of [1.35,1.1,.9,.72,.55,.4]){const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4',compress:true});for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p),vp=page.getViewport({scale}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;const data=c.toDataURL('image/jpeg',.68),w=vp.width,h=vp.height;if(p>1)doc.addPage([w,h],w>h?'l':'p');else{doc.internal.pageSize.setWidth(w);doc.internal.pageSize.setHeight(h)}doc.addImage(data,'JPEG',0,0,w,h,undefined,'FAST');c.width=c.height=0}const b=doc.output('blob');if(!best||b.size<best.size)best=b;if(b.size<=target)return b}return best}
 cGo.onclick=async()=>{if(!cFile)return;const target=Math.max(10,Number(cTarget.value)||500)*1024;cGo.disabled=true;$('#compressStatus').textContent='Сжимаю…';try{const ext=cFile.name.split('.').pop().toLowerCase();let blob,name;if(cFile.type==='application/pdf'||ext==='pdf'){blob=await compressPdfFile(cFile,target);name=cFile.name.replace(/\.pdf$/i,'')+'-compressed.pdf'}else if(['image/jpeg','image/png','image/webp'].includes(cFile.type)||['jpg','jpeg','png','webp'].includes(ext)){blob=await compressImageFile(cFile,target);name=cFile.name.replace(/\.[^.]+$/,'')+'-compressed.jpg'}else throw U('Поддерживаются изображения JPG, PNG, WEBP и PDF.');const a=$('#compressDownload');a.href=URL.createObjectURL(blob);a.download=name;a.classList.remove('hide');$('#compressStatus').textContent='Готово: '+prettyBytes(cFile.size)+' → '+prettyBytes(blob.size)+(blob.size<=target?' · целевой размер достигнут':' · целевой размер не достигнут')}catch(e){console.error(e);$('#compressStatus').textContent=e.u?e.message:'Не удалось сжать файл.'}finally{cGo.disabled=false}};
 
-setMode(window.FC_MODE||location.hash.slice(1));
+const requestedMode=new URLSearchParams(location.search).get('mode');
+setMode(window.FC_MODE||requestedMode||location.hash.slice(1));
 
 /* ---------- multilingual interface ---------- */
 (function(){
