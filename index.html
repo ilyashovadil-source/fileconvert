@@ -931,6 +931,7 @@ const VNOTE=`<b>Ограничения:</b><ul><li>Звук достаётся �
 const PNOTE=`<b>Особенности:</b><ul><li>Текстовые PDF извлекаются напрямую; для сканов применяется OCR с повышенным разрешением и предварительным улучшением изображения.</li><li>В DOCX переносится распознанный текст с разбиением на абзацы. Сложные таблицы, изображения, колонки и исходное оформление пока не восстанавливаются.</li><li>Если в PDF есть текстовый слой, текст берётся из него точно. Для сканов и фото страниц автоматически включается распознавание (OCR).</li><li>При первом распознавании браузер скачивает языковые данные (несколько МБ). Распознавание идёт медленно: на одну страницу может уйти десятки секунд, на слабых телефонах дольше.</li><li>За один раз распознаётся до 50 страниц-сканов. Большие файлы разделите на части.</li><li>Качество зависит от скана: нечёткие фото и рукописный текст распознаются плохо. Язык выбирается в настройках.</li><li>Файл остаётся на вашем устройстве, из интернета загружаются только библиотека и языковые данные.</li></ul>`;
 const MODES={
  convert:{t:'Конвертер файлов онлайн',s:'Изображения, PDF, документы и таблицы — прямо в браузере',btn:'Выбрать файл'},
+ compress:{t:'Сжатие файлов',s:'Уменьшите размер изображения или PDF прямо в браузере.',btn:'Выбрать файл'},
   heic2jpg:{t:'HEIC в JPG',s:'Конвертируйте фотографии с iPhone из HEIC/HEIF в JPG прямо в браузере.',ext:['heic','heif'],target:'jpg',btn:'Выбрать HEIC фото',note:'<b>Конфиденциальность:</b> фото обрабатывается на вашем устройстве и не отправляется на сервер. При первом использовании браузер загрузит модуль для чтения HEIC.'},
  merge:{t:'Объединить PDF',s:'Соедините несколько PDF в один файл. Порядок меняйте стрелками ◀ ▶.',ext:['pdf'],btn:'Выбрать PDF файлы'},
  split:{t:'Разделить PDF',s:'Разбейте PDF на отдельные страницы или извлеките нужные диапазоны.',ext:['pdf'],one:1,btn:'Выбрать PDF файл'},
@@ -1092,7 +1093,7 @@ setMode(window.FC_MODE||location.hash.slice(1));
    const source = originalText.get(node), trimmed = source.trim();
    if (!trimmed) return;
    const translated = (dictionaries[current] && dictionaries[current][trimmed]) || trimmed;
-   const leading = source.match(/^\\s*/)[0], trailing = source.match(/\\s*$/)[0];
+   const leading = source.match(/^\s*/)[0], trailing = source.match(/\s*$/)[0];
    const result = leading + translated + trailing;
    if (node.nodeValue !== result) node.nodeValue = result;
    renderedText.set(node,result);
@@ -1125,9 +1126,11 @@ setMode(window.FC_MODE||location.hash.slice(1));
  function applyLanguage(lang){
    current = supported.has(lang) ? lang : "en";
    if (select) select.value = lang === "auto" ? "auto" : current;
+   document.documentElement.lang=current;
+   document.documentElement.dir=current==="ar"?"rtl":"ltr";
+   document.documentElement.dataset.language=current;
    translateTree(document.body);
    updateTitle();
-   document.documentElement.dataset.language=current;
  }
  const stored = (()=>{try{return localStorage.getItem("fc-language")}catch(e){return null}})();
  const initial = stored && supported.has(stored) ? stored : detect();
