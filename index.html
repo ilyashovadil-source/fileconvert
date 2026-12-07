@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <link rel="canonical" href="https://ilyashovadil-source.github.io/fileconvert/">
@@ -191,7 +191,7 @@ body:is([data-mode=split],[data-mode=delpages]) :is(#all,#dlAll,[data-a=conv],#m
 <div><h4>Документы</h4><button data-mode="docx2txt">Word в TXT</button><button data-mode="docx2html">Word в HTML</button><button data-mode="xlsx2csv">Excel в CSV</button><button data-mode="csv2xlsx">CSV в Excel</button></div>
 </div></div>
 </nav>
-<button class="btn" id="theme" title="Тема">🌓</button>
+<select id="languageSelect" class="btn" aria-label="Language" title="Language"><option value="auto">🌐 Auto</option><option value="en">English</option><option value="ru">Русский</option><option value="kk">Қазақша</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="zh">中文</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="ja">日本語</option></select><button class="btn" id="theme" title="Theme">🌓</button>
 </header>
 <section class="hero">
 <h1 id="ht">Конвертер файлов онлайн</h1>
@@ -989,6 +989,167 @@ async function compressPdfFile(file,target){lib(window.pdfjsLib,'pdf.js');lib(wi
 cGo.onclick=async()=>{if(!cFile)return;const target=Math.max(10,Number(cTarget.value)||500)*1024;cGo.disabled=true;$('#compressStatus').textContent='Сжимаю…';try{const ext=cFile.name.split('.').pop().toLowerCase();let blob,name;if(cFile.type==='application/pdf'||ext==='pdf'){blob=await compressPdfFile(cFile,target);name=cFile.name.replace(/\.pdf$/i,'')+'-compressed.pdf'}else if(['image/jpeg','image/png','image/webp'].includes(cFile.type)||['jpg','jpeg','png','webp'].includes(ext)){blob=await compressImageFile(cFile,target);name=cFile.name.replace(/\.[^.]+$/,'')+'-compressed.jpg'}else throw U('Поддерживаются изображения JPG, PNG, WEBP и PDF.');const a=$('#compressDownload');a.href=URL.createObjectURL(blob);a.download=name;a.classList.remove('hide');$('#compressStatus').textContent='Готово: '+prettyBytes(cFile.size)+' → '+prettyBytes(blob.size)+(blob.size<=target?' · целевой размер достигнут':' · целевой размер не достигнут')}catch(e){console.error(e);$('#compressStatus').textContent=e.u?e.message:'Не удалось сжать файл.'}finally{cGo.disabled=false}};
 
 setMode(window.FC_MODE||location.hash.slice(1));
+
+/* ---------- multilingual interface ---------- */
+(function(){
+ const rows = [
+ ["Объединить PDF","Merge PDF","Unir PDF","Fusionner PDF","PDF zusammenführen","Unir PDF","合并 PDF","دمج PDF","PDF मर्ज करें","PDFを結合","PDF біріктіру"],
+ ["Разделить PDF","Split PDF","Dividir PDF","Diviser PDF","PDF teilen","Dividir PDF","拆分 PDF","تقسيم PDF","PDF विभाजित करें","PDFを分割","PDF бөлу"],
+ ["Удалить страницы","Delete pages","Eliminar páginas","Supprimer des pages","Seiten löschen","Excluir páginas","删除页面","حذف الصفحات","पृष्ठ हटाएँ","ページを削除","Беттерді жою"],
+ ["Видео в аудио","Video to audio","Vídeo a audio","Vidéo en audio","Video zu Audio","Vídeo para áudio","视频转音频","تحويل الفيديو إلى صوت","वीडियो से ऑडियो","動画から音声へ","Видеодан аудиоға"],
+ ["Сжать файл","Compress file","Comprimir archivo","Compresser un fichier","Datei komprimieren","Comprimir arquivo","压缩文件","ضغط الملف","फ़ाइल संपीड़ित करें","ファイルを圧縮","Файлды сығу"],
+ ["Конвертировать","Convert","Convertir","Convertir","Konvertieren","Converter","转换","تحويل","कन्वर्ट करें","変換","Түрлендіру"],
+ ["В PDF","To PDF","A PDF","En PDF","In PDF","Para PDF","转为 PDF","إلى PDF","PDF में","PDFに変換","PDF форматына"],
+ ["Из PDF","From PDF","Desde PDF","Depuis PDF","Aus PDF","De PDF","从 PDF 转换","من PDF","PDF से","PDFから","PDF-тен"],
+ ["Документы","Documents","Documentos","Documents","Dokumente","Documentos","文档","المستندات","दस्तावेज़","ドキュメント","Құжаттар"],
+ ["Конвертер файлов онлайн","Online file converter","Convertidor de archivos online","Convertisseur de fichiers en ligne","Online-Dateikonverter","Conversor de arquivos online","在线文件转换器","محول ملفات عبر الإنترنت","ऑनलाइन फ़ाइल कनवर्टर","オンラインファイル変換","Онлайн файл түрлендіргіші"],
+ ["Изображения, PDF, документы и таблицы — прямо в браузере","Images, PDFs, documents and spreadsheets — right in your browser","Imágenes, PDF, documentos y hojas de cálculo directamente en tu navegador","Images, PDF, documents et feuilles de calcul directement dans votre navigateur","Bilder, PDFs, Dokumente und Tabellen direkt im Browser","Imagens, PDFs, documentos e planilhas direto no navegador","在浏览器中直接处理图像、PDF、文档和表格","الصور وملفات PDF والمستندات وجداول البيانات مباشرة في المتصفح","इमेज, PDF, दस्तावेज़ और स्प्रेडशीट सीधे ब्राउज़र में","画像、PDF、文書、表計算ファイルをブラウザーで直接処理","Суреттер, PDF, құжаттар мен кестелерді браузерде өңдеңіз"],
+ ["🔒 Файлы остаются на вашем устройстве","🔒 Your files stay on your device","🔒 Tus archivos permanecen en tu dispositivo","🔒 Vos fichiers restent sur votre appareil","🔒 Ihre Dateien bleiben auf Ihrem Gerät","🔒 Seus arquivos permanecem no seu dispositivo","🔒 文件保留在您的设备上","🔒 تبقى ملفاتك على جهازك","🔒 आपकी फ़ाइलें आपके डिवाइस पर रहती हैं","🔒 ファイルはお使いの端末内に保持されます","🔒 Файлдарыңыз құрылғыңызда қалады"],
+ ["Выбрать файл","Choose file","Elegir archivo","Choisir un fichier","Datei auswählen","Escolher arquivo","选择文件","اختيار ملف","फ़ाइल चुनें","ファイルを選択","Файлды таңдау"],
+ ["или перетащите файлы сюда","or drag and drop files here","o arrastra los archivos aquí","ou déposez les fichiers ici","oder Dateien hierher ziehen","ou arraste os arquivos para cá","或将文件拖放到此处","أو اسحب الملفات وأفلتها هنا","या फ़ाइलें यहाँ खींचें","またはファイルをここにドラッグ","немесе файлдарды осында сүйреңіз"],
+ ["Поддерживается пакетная обработка · Без регистрации · Бесплатно","Batch processing · No registration · Free","Procesamiento por lotes · Sin registro · Gratis","Traitement par lots · Sans inscription · Gratuit","Stapelverarbeitung · Keine Registrierung · Kostenlos","Processamento em lote · Sem cadastro · Grátis","支持批量处理 · 无需注册 · 免费","معالجة متعددة · دون تسجيل · مجانًا","बैच प्रोसेसिंग · पंजीकरण नहीं · मुफ़्त","一括処理対応 · 登録不要 · 無料","Топтап өңдеу · Тіркелусіз · Тегін"],
+ ["🗜️ Сжатие файлов","🗜️ File compression","🗜️ Compresión de archivos","🗜️ Compression de fichiers","🗜️ Dateikomprimierung","🗜️ Compactação de arquivos","🗜️ 文件压缩","🗜️ ضغط الملفات","🗜️ फ़ाइल संपीड़न","🗜️ ファイル圧縮","🗜️ Файлдарды сығу"],
+ ["Уменьшите размер изображения или PDF. Обработка выполняется прямо в браузере.","Reduce the size of an image or PDF. Processing happens in your browser.","Reduce el tamaño de una imagen o PDF. El procesamiento se realiza en tu navegador.","Réduisez la taille d’une image ou d’un PDF. Le traitement s’effectue dans votre navigateur.","Verkleinern Sie Bilder oder PDFs. Die Verarbeitung erfolgt direkt im Browser.","Reduza o tamanho de uma imagem ou PDF. O processamento acontece no navegador.","缩小图像或 PDF 文件。处理直接在浏览器中进行。","قلّل حجم الصورة أو ملف PDF. تتم المعالجة مباشرة في المتصفح.","इमेज या PDF का आकार घटाएँ। प्रोसेसिंग सीधे ब्राउज़र में होती है।","画像やPDFのサイズを縮小します。処理はブラウザー内で行われます。","Сурет немесе PDF өлшемін азайтыңыз. Өңдеу браузерде орындалады."],
+ ["Файл (JPG, PNG, WEBP, PDF)","File (JPG, PNG, WEBP, PDF)","Archivo (JPG, PNG, WEBP, PDF)","Fichier (JPG, PNG, WEBP, PDF)","Datei (JPG, PNG, WEBP, PDF)","Arquivo (JPG, PNG, WEBP, PDF)","文件（JPG、PNG、WEBP、PDF）","ملف (JPG، PNG، WEBP، PDF)","फ़ाइल (JPG, PNG, WEBP, PDF)","ファイル（JPG、PNG、WEBP、PDF）","Файл (JPG, PNG, WEBP, PDF)"],
+ ["Желаемый размер (КБ)","Target size (KB)","Tamaño deseado (KB)","Taille souhaitée (Ko)","Gewünschte Größe (KB)","Tamanho desejado (KB)","目标大小（KB）","الحجم المستهدف (KB)","लक्षित आकार (KB)","目標サイズ（KB）","Қажетті өлшем (КБ)"],
+ ["Выберите файл для начала","Choose a file to get started","Elige un archivo para comenzar","Choisissez un fichier pour commencer","Wählen Sie eine Datei aus","Escolha um arquivo para começar","选择文件以开始","اختر ملفًا للبدء","शुरू करने के लिए फ़ाइल चुनें","開始するファイルを選択","Бастау үшін файл таңдаңыз"],
+ ["Скачать результат","Download result","Descargar resultado","Télécharger le résultat","Ergebnis herunterladen","Baixar resultado","下载结果","تنزيل النتيجة","परिणाम डाउनलोड करें","結果をダウンロード","Нәтижені жүктеу"],
+ ["Целевой размер — ориентир, а не гарантия: результат зависит от содержимого и допустимого качества.","The target size is an estimate, not a guarantee. Results depend on file content and acceptable quality.","El tamaño objetivo es orientativo, no garantizado. El resultado depende del contenido y la calidad permitida.","La taille cible est indicative, non garantie. Le résultat dépend du contenu et de la qualité acceptable.","Die Zielgröße ist ein Richtwert, keine Garantie. Das Ergebnis hängt vom Inhalt und der zulässigen Qualität ab.","O tamanho desejado é uma estimativa, não uma garantia. O resultado depende do conteúdo e da qualidade aceitável.","目标大小仅供参考，并非保证值；结果取决于文件内容和可接受的质量。","الحجم المستهدف تقديري وليس مضمونًا؛ تعتمد النتيجة على محتوى الملف والجودة المقبولة.","लक्षित आकार अनुमानित है, गारंटी नहीं। परिणाम फ़ाइल की सामग्री और स्वीकार्य गुणवत्ता पर निर्भर करता है।","目標サイズは目安であり保証ではありません。結果はファイル内容と許容できる品質によって異なります。","Мақсатты өлшем — бағдар ғана, кепілдік емес. Нәтиже файл мазмұны мен сапаға байланысты."],
+ ["⚙️ Настройки","⚙️ Settings","⚙️ Ajustes","⚙️ Paramètres","⚙️ Einstellungen","⚙️ Configurações","⚙️ 设置","⚙️ الإعدادات","⚙️ सेटिंग्स","⚙️ 設定","⚙️ Баптаулар"],
+ ["Качество:","Quality:","Calidad:","Qualité :","Qualität:","Qualidade:","质量：","الجودة:","गुणवत्ता:","画質：","Сапасы:"],
+ ["Ширина (px)","Width (px)","Ancho (px)","Largeur (px)","Breite (px)","Largura (px)","宽度（px）","العرض (px)","चौड़ाई (px)","幅 (px)","Ені (px)"],
+ ["Высота (px)","Height (px)","Alto (px)","Hauteur (px)","Höhe (px)","Altura (px)","高度（px）","الارتفاع (px)","ऊँचाई (px)","高さ (px)","Биіктігі (px)"],
+ ["Пропорции","Aspect ratio","Proporciones","Proportions","Seitenverhältnis","Proporções","纵横比","نسبة العرض إلى الارتفاع","आस्पेक्ट रेशियो","縦横比","Арақатынас"],
+ ["Сохранять","Keep","Mantener","Conserver","Beibehalten","Manter","保留","الاحتفاظ","रखें","保持","Сақтау"],
+ ["Не сохранять","Do not keep","No mantener","Ne pas conserver","Nicht beibehalten","Não manter","不保留","عدم الاحتفاظ","न रखें","保持しない","Сақтамау"],
+ ["Поворот","Rotation","Rotación","Rotation","Drehung","Rotação","旋转","تدوير","घुमाएँ","回転","Бұру"],
+ ["Фон","Background","Fondo","Arrière-plan","Hintergrund","Plano de fundo","背景","الخلفية","पृष्ठभूमि","背景","Фон"],
+ ["Прозрачный","Transparent","Transparente","Transparent","Transparent","Transparente","透明","شفاف","पारदर्शी","透明","Мөлдір"],
+ ["Цвет фона","Background color","Color de fondo","Couleur d’arrière-plan","Hintergrundfarbe","Cor de fundo","背景颜色","لون الخلفية","पृष्ठभूमि का रंग","背景色","Фон түсі"],
+ ["Страница PDF","PDF page","Página PDF","Page PDF","PDF-Seite","Página PDF","PDF 页面","صفحة PDF","PDF पृष्ठ","PDFページ","PDF беті"],
+ ["Ориентация","Orientation","Orientación","Orientation","Ausrichtung","Orientação","方向","الاتجاه","अभिविन्यास","向き","Бағдары"],
+ ["Книжная","Portrait","Vertical","Portrait","Hochformat","Retrato","纵向","عمودي","पोर्ट्रेट","縦向き","Тік"],
+ ["Альбомная","Landscape","Horizontal","Paysage","Querformat","Paisagem","横向","أفقي","लैंडस्केप","横向き","Көлденең"],
+ ["Поля (мм)","Margins (mm)","Márgenes (mm)","Marges (mm)","Ränder (mm)","Margens (mm)","页边距（毫米）","الهوامش (مم)","मार्जिन (मिमी)","余白（mm）","Жиектер (мм)"],
+ ["Язык распознавания (PDF → Word)","Recognition language (PDF → Word)","Idioma de reconocimiento (PDF → Word)","Langue de reconnaissance (PDF → Word)","Erkennungssprache (PDF → Word)","Idioma de reconhecimento (PDF → Word)","识别语言（PDF → Word）","لغة التعرّف (PDF → Word)","पहचान भाषा (PDF → Word)","認識言語（PDF → Word）","Тану тілі (PDF → Word)"],
+ ["Улучшение скана","Scan enhancement","Mejora del escaneo","Amélioration du scan","Scan verbessern","Melhoria da digitalização","扫描增强","تحسين المسح الضوئي","स्कैन सुधार","スキャン補正","Сканды жақсарту"],
+ ["Автоматически (контраст)","Automatic (contrast)","Automático (contraste)","Automatique (contraste)","Automatisch (Kontrast)","Automático (contraste)","自动（对比度）","تلقائي (التباين)","स्वचालित (कंट्रास्ट)","自動（コントラスト）","Автоматты (контраст)"],
+ ["Чёрно-белый режим","Black and white","Blanco y negro","Noir et blanc","Schwarzweiß","Preto e branco","黑白模式","أبيض وأسود","श्वेत-श्याम","白黒モード","Ақ-қара режим"],
+ ["Без обработки","No enhancement","Sin mejora","Sans amélioration","Keine Verbesserung","Sem melhoria","不增强","بدون تحسين","बिना सुधार","補正なし","Өңдеусіз"],
+ ["Стандартное","Standard","Estándar","Standard","Standard","Padrão","标准","قياسي","मानक","標準","Стандартты"],
+ ["Высокое (медленнее)","High (slower)","Alto (más lento)","Élevé (plus lent)","Hoch (langsamer)","Alto (mais lento)","高（较慢）","عالٍ (أبطأ)","उच्च (धीमा)","高（低速）","Жоғары (баяуырақ)"],
+ ["Объединить в один файл","Merge into one file","Unir en un archivo","Fusionner en un fichier","In einer Datei zusammenführen","Unir em um arquivo","合并为一个文件","دمج في ملف واحد","एक फ़ाइल में मर्ज करें","1つのファイルに結合","Бір файлға біріктіру"],
+ ["Добавить файлы","Add files","Añadir archivos","Ajouter des fichiers","Dateien hinzufügen","Adicionar arquivos","添加文件","إضافة ملفات","फ़ाइलें जोड़ें","ファイルを追加","Файлдар қосу"],
+ ["Собрать в один PDF","Combine into one PDF","Combinar en un PDF","Assembler en un PDF","Zu einer PDF zusammenfügen","Juntar em um PDF","合并为一个 PDF","دمج في ملف PDF واحد","एक PDF में जोड़ें","1つのPDFにまとめる","Бір PDF-ке біріктіру"],
+ ["Скачать все","Download all","Descargar todo","Tout télécharger","Alle herunterladen","Baixar tudo","全部下载","تنزيل الكل","सभी डाउनलोड करें","すべてダウンロード","Барлығын жүктеу"],
+ ["Конвертировать все","Convert all","Convertir todo","Tout convertir","Alle konvertieren","Converter tudo","全部转换","تحويل الكل","सभी कन्वर्ट करें","すべて変換","Барлығын түрлендіру"],
+ ["Конфиденциальность","Privacy","Privacidad","Confidentialité","Datenschutz","Privacidade","隐私","الخصوصية","गोपनीयता","プライバシー","Құпиялылық"],
+ ["Файлы обрабатываются непосредственно на вашем устройстве и не отправляются на сервер.","Files are processed directly on your device and are not uploaded to a server.","Los archivos se procesan directamente en tu dispositivo y no se envían a un servidor.","Les fichiers sont traités directement sur votre appareil et ne sont pas envoyés à un serveur.","Dateien werden direkt auf Ihrem Gerät verarbeitet und nicht auf einen Server hochgeladen.","Os arquivos são processados diretamente no seu dispositivo e não são enviados a um servidor.","文件直接在您的设备上处理，不会上传到服务器。","تتم معالجة الملفات مباشرة على جهازك ولا يتم إرسالها إلى خادم.","फ़ाइलें सीधे आपके डिवाइस पर प्रोसेस होती हैं और सर्वर पर नहीं भेजी जातीं।","ファイルは端末内で直接処理され、サーバーに送信されません。","Файлдар құрылғыңызда өңделеді және серверге жіберілмейді."],
+ ["🖼 Изображения","🖼 Images","🖼 Imágenes","🖼 Images","🖼 Bilder","🖼 Imagens","🖼 图像","🖼 الصور","🖼 इमेज","🖼 画像","🖼 Суреттер"],
+ ["📄 PDF","📄 PDF","📄 PDF","📄 PDF","📄 PDF","📄 PDF","📄 PDF","📄 PDF","📄 PDF","📄 PDF","📄 PDF"],
+ ["📊 Таблицы и документы","📊 Spreadsheets and documents","📊 Hojas de cálculo y documentos","📊 Tableurs et documents","📊 Tabellen und Dokumente","📊 Planilhas e documentos","📊 电子表格和文档","📊 جداول البيانات والمستندات","📊 स्प्रेडशीट और दस्तावेज़","📊 表計算とドキュメント","📊 Кестелер мен құжаттар"],
+ ["Инструменты","Tools","Herramientas","Outils","Werkzeuge","Ferramentas","工具","الأدوات","टूल्स","ツール","Құралдар"],
+ ["Политика конфиденциальности","Privacy Policy","Política de privacidad","Politique de confidentialité","Datenschutzerklärung","Política de privacidade","隐私政策","سياسة الخصوصية","गोपनीयता नीति","プライバシーポリシー","Құпиялылық саясаты"],
+ ["Готово к конвертации","Ready to convert","Listo para convertir","Prêt à convertir","Bereit zum Konvertieren","Pronto para converter","准备转换","جاهز للتحويل","कन्वर्ट करने के लिए तैयार","変換する準備ができました","Түрлендіруге дайын"],
+ ["Проверьте файлы и выберите нужный формат","Check your files and choose the desired format","Revisa los archivos y elige el formato deseado","Vérifiez vos fichiers et choisissez le format souhaité","Prüfen Sie Ihre Dateien und wählen Sie das gewünschte Format","Verifique os arquivos e escolha o formato desejado","检查文件并选择所需格式","تحقق من الملفات واختر التنسيق المطلوب","फ़ाइलें जाँचें और इच्छित फ़ॉर्मैट चुनें","ファイルを確認して形式を選択してください","Файлдарды тексеріп, қажетті пішімді таңдаңыз"],
+ ["Номера страниц","Page numbers","Números de página","Numéros de page","Seitennummern","Números de página","页码","أرقام الصفحات","पृष्ठ संख्या","ページ番号","Бет нөмірлері"],
+ ["Нажимайте на страницы, чтобы отметить их","Click pages to select them","Haz clic en las páginas para seleccionarlas","Cliquez sur les pages pour les sélectionner","Klicken Sie auf Seiten, um sie auszuwählen","Clique nas páginas para selecioná-las","点击页面以选中","انقر على الصفحات لتحديدها","पृष्ठ चुनने के लिए उन पर क्लिक करें","ページをクリックして選択","Беттерді белгілеу үшін басыңыз"],
+ ["Оставить только отмеченные","Keep selected only","Conservar solo las seleccionadas","Conserver uniquement la sélection","Nur ausgewählte behalten","Manter apenas as selecionadas","仅保留选中项","الاحتفاظ بالمحدد فقط","केवल चयनित रखें","選択したページのみ残す","Тек белгіленгендерін қалдыру"],
+ ["Удалить отмеченные","Delete selected","Eliminar seleccionadas","Supprimer la sélection","Ausgewählte löschen","Excluir selecionadas","删除选中项","حذف المحدد","चयनित हटाएँ","選択したページを削除","Белгіленгендерін жою"],
+ ["Режим","Mode","Modo","Mode","Modus","Modo","模式","الوضع","मोड","モード","Режим"],
+ ["Каждая страница — отдельный файл","Each page as a separate file","Cada página en un archivo","Chaque page dans un fichier séparé","Jede Seite als eigene Datei","Cada página em um arquivo separado","每页单独一个文件","كل صفحة في ملف منفصل","हर पृष्ठ अलग फ़ाइल","各ページを個別ファイルに","Әр бет жеке файл"],
+ ["По диапазонам — отдельный файл на каждый","By ranges — one file per range","Por rangos: un archivo por rango","Par plages : un fichier par plage","Nach Bereichen – eine Datei pro Bereich","Por intervalos: um arquivo por intervalo","按范围拆分 — 每个范围一个文件","حسب النطاقات — ملف لكل نطاق","रेंज के अनुसार — हर रेंज की अलग फ़ाइल","範囲ごとに分割（範囲ごとに1ファイル）","Ауқым бойынша — әр ауқымға бір файл"],
+ ["Извлечь страницы — в один файл","Extract pages into one file","Extraer páginas en un archivo","Extraire les pages dans un seul fichier","Seiten in eine Datei extrahieren","Extrair páginas para um arquivo","提取页面到一个文件","استخراج الصفحات في ملف واحد","पृष्ठों को एक फ़ाइल में निकालें","ページを1つのファイルに抽出","Беттерді бір файлға шығару"],
+ ["Страницы","Pages","Páginas","Pages","Seiten","Páginas","页面","الصفحات","पृष्ठ","ページ","Беттер"],
+ ["Отмена","Cancel","Cancelar","Annuler","Abbrechen","Cancelar","取消","إلغاء","रद्द करें","キャンセル","Болдырмау"],
+ ["Разделить","Split","Dividir","Diviser","Teilen","Dividir","拆分","تقسيم","विभाजित करें","分割","Бөлу"],
+ ["Тема","Theme","Tema","Thème","Design","Tema","主题","المظهر","थीम","テーマ","Тақырып"]
+ ];
+ const langs = ["ru","en","es","fr","de","pt","zh","ar","hi","ja","kk"];
+ const dictionaries = {};
+ for (let i=0;i<langs.length;i++) {
+   dictionaries[langs[i]] = {};
+   for (const row of rows) dictionaries[langs[i]][row[0]] = row[i];
+ }
+ const labels = {en:"English",ru:"Русский",kk:"Қазақша",es:"Español",fr:"Français",de:"Deutsch",pt:"Português",zh:"中文",ar:"العربية",hi:"हिन्दी",ja:"日本語"};
+ const supported = new Set(langs);
+ const aliases = {zh:"zh",zh-cn:"zh",zh-tw:"zh",pt-br:"pt",pt-pt:"pt",kk-kz:"kk",ru-ru:"ru",en-us:"en",en-gb:"en",es-es:"es",fr-fr:"fr",de-de:"de",ar-sa:"ar",hi-in:"hi",ja-jp:"ja"};
+ function detect(){
+   const candidates = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]);
+   for (const raw of candidates) {
+     const key = String(raw).toLowerCase();
+     const normalized = aliases[key] || key.split("-")[0];
+     if (supported.has(normalized)) return normalized;
+   }
+   return "en";
+ }
+ const select = document.getElementById("languageSelect");
+ let current = "en";
+ function translateTextNode(node){
+   const original = node.nodeValue;
+   const trimmed = original.trim();
+   if (!trimmed) return;
+   const translated = (dictionaries[current] && dictionaries[current][trimmed]);
+   if (translated && translated !== trimmed) {
+     const start = original.match(/^\s*/)[0], end = original.match(/\s*$/)[0];
+     node.nodeValue = start + translated + end;
+   }
+ }
+ function translateTree(root){
+   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+   const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+   nodes.forEach(translateTextNode);
+   if (root.querySelectorAll) {
+     root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el=>{
+       for (const attr of ["placeholder","title","aria-label"]) {
+         const value=el.getAttribute(attr);
+         if(value && dictionaries[current][value]) el.setAttribute(attr,dictionaries[current][value]);
+       }
+     });
+   }
+ }
+ function updateTitle(){
+   const h=document.getElementById("ht");
+   const base=h ? h.textContent.trim() : "Online file converter";
+   document.title=base+" — FileConvert";
+   document.documentElement.lang=current;
+   document.documentElement.dir=current==="ar"?"rtl":"ltr";
+ }
+ function applyLanguage(lang){
+   current = supported.has(lang) ? lang : "en";
+   if (select) select.value = lang === "auto" ? "auto" : current;
+   translateTree(document.body);
+   updateTitle();
+   document.documentElement.dataset.language=current;
+ }
+ const stored = (()=>{try{return localStorage.getItem("fc-language")}catch(e){return null}})();
+ const initial = stored && supported.has(stored) ? stored : detect();
+ if(select){
+   select.value=stored && supported.has(stored) ? stored : "auto";
+   select.addEventListener("change",()=>{
+     const value=select.value;
+     try{if(value==="auto")localStorage.removeItem("fc-language");else localStorage.setItem("fc-language",value)}catch(e){}
+     applyLanguage(value==="auto"?detect():value);
+   });
+ }
+ applyLanguage(initial);
+ const observer = new MutationObserver(records=>{
+   for(const record of records){
+     if(record.type==="characterData") translateTextNode(record.target);
+     else record.addedNodes.forEach(node=>{
+       if(node.nodeType===Node.TEXT_NODE) translateTextNode(node);
+       else if(node.nodeType===Node.ELEMENT_NODE) translateTree(node);
+     });
+   }
+ });
+ observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+ const originalSetMode = window.setMode;
+ if(typeof originalSetMode==="function"){
+   window.setMode=function(mode){originalSetMode(mode);translateTree(document.body);updateTitle()};
+ }
+ window.FC_I18N={applyLanguage,detect};
+})();
+
 </script>
 </body>
 </html>
