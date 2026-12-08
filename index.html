@@ -1086,7 +1086,7 @@ setMode(window.FC_MODE||requestedMode||location.hash.slice(1));
 
 
 /* ---------- tool cards navigation ---------- */
-document.getElementById('toolGrid').addEventListener('click',e=>{
+document.querySelector('.tool-groups').addEventListener('click',e=>{
  const tile=e.target.closest('.tool-tile[data-mode]');
  if(!tile)return;
  setMode(tile.dataset.mode);
