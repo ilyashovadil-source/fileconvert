@@ -1084,6 +1084,15 @@ cGo.onclick=async()=>{if(!cFile)return;const target=Math.max(10,Number(cTarget.v
 const requestedMode=new URLSearchParams(location.search).get('mode');
 setMode(window.FC_MODE||requestedMode||location.hash.slice(1));
 
+
+/* ---------- tool cards navigation ---------- */
+document.getElementById('toolGrid').addEventListener('click',e=>{
+ const tile=e.target.closest('.tool-tile[data-mode]');
+ if(!tile)return;
+ setMode(tile.dataset.mode);
+ window.scrollTo({top:0,behavior:'smooth'});
+});
+
 /* ---------- multilingual interface ---------- */
 (function(){
  const rows = [
