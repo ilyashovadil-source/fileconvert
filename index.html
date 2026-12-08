@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <link rel="canonical" href="https://ilyashovadil-source.github.io/fileconvert/">
@@ -172,63 +172,6 @@ body:is([data-mode=split],[data-mode=delpages]) :is(#all,#dlAll,[data-a=conv],#m
 .pc.del::after{content:"✓";position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:99px;background:var(--er);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
 @media(max-width:600px){#pagesDlg{width:100vw;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;border:0}.convert-note{margin:10px 16px 0}}
 .compress-panel{display:none;max-width:860px;margin:18px auto}body[data-mode=compress] .compress-panel{display:block}body[data-mode=compress] #drop,body[data-mode=compress] #modeNote,body[data-mode=compress] #optsCard,body[data-mode=compress] #listCard,body[data-mode=compress] #mergeBig,body[data-mode=compress] #all,body[data-mode=compress] #dlAll{display:none!important}#compressDownload{display:inline-block;text-decoration:none}
-
-/* FileConvert refreshed visual system */
-:root{--bg:#f5f6fb;--card:#fff;--menu:#fff;--tx:#202238;--mu:#737991;--bd:#e8eaf2;--ac:#7164e8;--ac2:#9285ff;--ok:#168653;--er:#dc3545;--sh:0 18px 48px rgba(36,35,80,.07)}
-:root[data-theme=dark]{--bg:#111322;--card:#1a1d31;--menu:#20243a;--tx:#f3f3fb;--mu:#a5aac0;--bd:#30344d;--ac:#9a8fff;--ac2:#b3aaff;--sh:0 18px 48px rgba(0,0,0,.25)}
-body{background:var(--bg);line-height:1.55}
-.wrap{max-width:1180px;padding:0 28px}
-header{margin:18px 0 0;padding:13px 18px;border-radius:18px;box-shadow:0 6px 28px rgba(34,35,70,.045);position:sticky;top:10px}
-header nav{display:none}
-.logo{font-size:22px;letter-spacing:-.055em}
-.logo i{border-radius:12px;background:linear-gradient(135deg,#6f63e8,#9b78f5);box-shadow:0 6px 14px #7569e833}
-.hero{max-width:800px;text-align:center;padding:58px 0 28px}
-.hero h1{font-size:clamp(34px,5vw,54px);letter-spacing:-.055em;line-height:1.08;margin-bottom:14px}
-.hero p{font-size:17px;margin:0 auto}
-.priv{background:#eaf8f0;color:#238653;padding:7px 13px;margin-top:18px}
-:root[data-theme=dark] .priv{background:#173528;color:#7ce0a8}
-.drop{max-width:850px;padding:42px 24px 32px;border:1.5px dashed #b9b5f2;border-radius:22px;box-shadow:0 16px 44px rgba(57,49,130,.07);background:var(--card)}
-.drop:before{content:"⇧";display:grid;place-items:center;width:54px;height:54px;margin:0 auto 15px;border-radius:17px;background:#f0efff;color:#7164e8;font-size:30px;font-weight:600}
-:root[data-theme=dark] .drop:before{background:#302c50;color:#b3aaff}
-.drop .btn.big{padding:13px 30px;font-size:15px;border-radius:12px;box-shadow:0 8px 18px #7164e833}
-.drop .or{margin:12px 0 3px}
-.drop .fm{font-size:12px}
-#fmts{max-width:650px;margin:12px auto 0;line-height:1.8}
-.tool-library{max-width:1000px;margin:52px auto 30px}
-.tool-library-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:24px}
-.eyebrow{font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--ac)}
-.tool-library-head h2{font-size:27px;letter-spacing:-.04em;margin:5px 0 3px}
-.tool-library-head p{color:var(--mu);font-size:14px;margin:0}
-.tool-search{display:flex;align-items:center;gap:10px;width:min(330px,100%);padding:11px 14px;background:var(--card);border:1px solid var(--bd);border-radius:12px;color:var(--mu)}
-.tool-search span{font-size:24px;line-height:1}
-.tool-search input{border:0;outline:0;background:transparent;width:100%;min-width:0;font-size:14px;color:var(--tx)}
-.tool-groups{display:grid;gap:22px}
-.tool-group{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:19px;box-shadow:0 7px 24px rgba(30,32,75,.025)}
-.tool-group h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:15px;letter-spacing:-.01em}
-.tool-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;font-size:16px}
-.tool-icon.purple{background:#f0efff;color:#7164e8}.tool-icon.green{background:#eaf8f0;color:#249461}.tool-icon.blue{background:#eaf2ff;color:#3975d4}.tool-icon.rose{background:#fff0f3;color:#d45b7a}
-.tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.tool-tile{display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;column-gap:11px;align-items:center;text-align:left;padding:13px;background:var(--bg);border:1px solid transparent;border-radius:13px;cursor:pointer;transition:transform .18s,border-color .18s,background .18s;color:var(--tx);min-width:0}
-.tool-tile:hover{transform:translateY(-2px);border-color:#c8c2ff;background:var(--card)}
-.tool-tile>span{grid-row:1/3;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#efedff;color:#7164e8;font-size:19px;font-weight:700}
-:root[data-theme=dark] .tool-tile>span{background:#302c50;color:#b3aaff}
-.tool-tile b{font-size:13px;line-height:1.35}
-.tool-tile small{font-size:11px;color:var(--mu);margin-top:3px;line-height:1.35}
-.tool-empty{color:var(--mu);text-align:center;padding:24px}
-.card{border-radius:16px;box-shadow:0 8px 28px rgba(30,32,75,.035)}
-details.card{max-width:1000px}
-details.card>summary{padding:17px 20px;font-size:15px}
-details.card>.body{padding:0 20px 20px}
-#listCard{max-width:1000px;margin-left:auto;margin-right:auto}
-.priv2,.fl{display:none}
-.tools{max-width:1000px;margin:26px auto 0;padding-top:18px;border-top:1px solid var(--bd)}
-footer{border:0;margin-top:8px;padding:20px 0 30px}
-.btn{border-radius:11px}
-.btn.pr{background:linear-gradient(135deg,#7164e8,#9075f2)}
-.note{border-radius:13px}
-@media(max-width:760px){.wrap{padding:0 16px}.hero{padding:40px 0 22px}.tool-library{margin:38px auto 24px}.tool-library-head{display:block}.tool-search{width:100%;margin-top:16px}.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-group{padding:14px}.tool-tile{padding:11px;grid-template-columns:32px minmax(0,1fr);column-gap:8px}.tool-tile>span{width:32px;height:32px}.tool-tile b{font-size:12px}.tool-tile small{font-size:10px}header{top:6px;margin-top:8px}}
-@media(max-width:430px){.tool-grid{grid-template-columns:1fr}.hero h1{font-size:34px}.drop{padding:32px 14px}.tool-library-head h2{font-size:24px}}
-
 </style>
 </head>
 <body>
@@ -263,41 +206,6 @@ footer{border:0;margin-top:8px;padding:20px 0 30px}
 <p class="fm">Поддерживается пакетная обработка · Без регистрации · Бесплатно</p>
 <p class="fm" id="fmts">JPG, PNG, WEBP, GIF, BMP, SVG, PDF, DOCX, TXT, HTML, CSV, XLSX, PPTX, MP4, MOV, WEBM</p>
 </div>
-
-
-<section class="tool-library" id="toolLibrary">
-  <div class="tool-library-head">
-    <div><span class="eyebrow">FILECONVERT TOOLS</span><h2>Что хотите сделать?</h2><p>Выберите инструмент или найдите его по названию</p></div>
-    <label class="tool-search"><span>⌕</span><input id="toolSearch" type="search" placeholder="Например, PDF в Word…" aria-label="Поиск инструментов"></label>
-  </div>
-  <div class="tool-groups">
-    <section class="tool-group"><h3><span class="tool-icon purple">▧</span> PDF-инструменты</h3><div class="tool-grid">
-      <button class="tool-tile" data-mode="merge"><span>▤</span><b>Объединить PDF</b><small>Несколько файлов в один</small></button>
-      <button class="tool-tile" data-mode="split"><span>✂</span><b>Разделить PDF</b><small>Разбить по страницам</small></button>
-      <button class="tool-tile" data-mode="delpages"><span>▣</span><b>Удалить страницы</b><small>Убрать ненужные страницы</small></button>
-      <button class="tool-tile" data-mode="pdf2jpg"><span>▧</span><b>PDF в JPG</b><small>Страницы в изображения</small></button>
-      <button class="tool-tile" data-mode="pdf2png"><span>▧</span><b>PDF в PNG</b><small>Сохранить качество</small></button>
-      <button class="tool-tile" data-mode="pdf2docx"><span>▤</span><b>PDF в Word</b><small>Извлечь текст документа</small></button>
-    </div></section>
-    <section class="tool-group"><h3><span class="tool-icon green">▧</span> Изображения</h3><div class="tool-grid">
-      <button class="tool-tile" data-mode="jpg2pdf"><span>▧</span><b>JPG в PDF</b><small>Изображения в документ</small></button>
-      <button class="tool-tile" data-mode="heic2jpg"><span>◩</span><b>HEIC в JPG</b><small>Конвертация фотографий</small></button>
-    </div></section>
-    <section class="tool-group"><h3><span class="tool-icon blue">▤</span> Документы и таблицы</h3><div class="tool-grid">
-      <button class="tool-tile" data-mode="html2pdf"><span>⌘</span><b>HTML в PDF</b><small>Веб-страницу в документ</small></button>
-      <button class="tool-tile" data-mode="txt2pdf"><span>≡</span><b>TXT в PDF</b><small>Текстовый файл в PDF</small></button>
-      <button class="tool-tile" data-mode="docx2txt"><span>W</span><b>Word в TXT</b><small>Извлечь текст</small></button>
-      <button class="tool-tile" data-mode="docx2html"><span>W</span><b>Word в HTML</b><small>Преобразовать документ</small></button>
-      <button class="tool-tile" data-mode="xlsx2csv"><span>▦</span><b>Excel в CSV</b><small>Экспорт таблицы</small></button>
-      <button class="tool-tile" data-mode="csv2xlsx"><span>▦</span><b>CSV в Excel</b><small>Создать таблицу XLSX</small></button>
-    </div></section>
-    <section class="tool-group"><h3><span class="tool-icon rose">▷</span> Видео и другое</h3><div class="tool-grid">
-      <button class="tool-tile" data-mode="video2audio"><span>♫</span><b>Видео в аудио</b><small>Извлечь звуковую дорожку</small></button>
-      <button class="tool-tile" data-mode="compress"><span>⌁</span><b>Сжать файл</b><small>Уменьшить размер</small></button>
-    </div></section>
-  </div>
-  <p class="tool-empty" id="toolEmpty" hidden>Ничего не найдено. Попробуйте другой запрос.</p>
-</section>
 
 <div class="note hide" id="modeNote"></div><section class="card compress-panel" id="compressPanel"><h3>🗜️ Сжатие файлов</h3><p style="color:var(--mu)">Уменьшите размер изображения или PDF. Обработка выполняется прямо в браузере.</p><div class="opts"><label>Файл (JPG, PNG, WEBP, PDF)<input type="file" id="compressInput" accept="image/jpeg,image/png,image/webp,application/pdf"></label><label>Желаемый размер (КБ)<input type="number" id="compressTarget" min="10" max="500000" value="500"></label></div><p class="fm" id="compressOriginal">Выберите файл для начала</p><div class="act" style="margin-top:14px"><button class="btn pr" id="compressGo" disabled>Сжать файл</button><a class="btn hide" id="compressDownload" download>Скачать результат</a></div><p class="fm" id="compressStatus" role="status"></p><p class="fm">Целевой размер — ориентир, а не гарантия: результат зависит от содержимого и допустимого качества.</p></section>
 
@@ -1084,15 +992,6 @@ cGo.onclick=async()=>{if(!cFile)return;const target=Math.max(10,Number(cTarget.v
 const requestedMode=new URLSearchParams(location.search).get('mode');
 setMode(window.FC_MODE||requestedMode||location.hash.slice(1));
 
-
-/* ---------- tool cards navigation ---------- */
-document.querySelector('.tool-groups').addEventListener('click',e=>{
- const tile=e.target.closest('.tool-tile[data-mode]');
- if(!tile)return;
- setMode(tile.dataset.mode);
- window.scrollTo({top:0,behavior:'smooth'});
-});
-
 /* ---------- multilingual interface ---------- */
 (function(){
  const rows = [
@@ -1263,30 +1162,5 @@ document.querySelector('.tool-groups').addEventListener('click',e=>{
 })();
 
 </script>
-
-<script>
-(function(){
- const search=document.getElementById('toolSearch');
- if(!search)return;
- const groups=[...document.querySelectorAll('.tool-group')];
- const empty=document.getElementById('toolEmpty');
- search.addEventListener('input',function(){
-   const q=this.value.trim().toLocaleLowerCase();
-   let visible=0;
-   groups.forEach(group=>{
-     let count=0;
-     group.querySelectorAll('.tool-tile').forEach(tile=>{
-       const show=!q||tile.textContent.toLocaleLowerCase().includes(q);
-       tile.hidden=!show;
-       if(show)count++;
-     });
-     group.hidden=count===0;
-     visible+=count;
-   });
-   empty.hidden=visible!==0;
- });
-})();
-</script>
-
 </body>
 </html>
