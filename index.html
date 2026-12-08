@@ -686,33 +686,7 @@ async function run(f){
   const ab=await f.file.arrayBuffer();
   if(t==='txt')return out(new Blob([(await mammoth.extractRawText({arrayBuffer:ab})).value],{type:'text/plain;charset=utf-8'}));
   const h=(await mammoth.convertToHtml({arrayBuffer:ab})).value;
-  return out(new Blob([`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(base)}</title></head><body>${h}
-<script>
-(function(){
- const search=document.getElementById('toolSearch');
- if(!search)return;
- const tiles=[...document.querySelectorAll('.tool-tile')];
- const groups=[...document.querySelectorAll('.tool-group')];
- const empty=document.getElementById('toolEmpty');
- search.addEventListener('input',function(){
-   const q=this.value.trim().toLocaleLowerCase();
-   let visible=0;
-   groups.forEach(group=>{
-     let count=0;
-     group.querySelectorAll('.tool-tile').forEach(tile=>{
-       const show=!q||tile.textContent.toLocaleLowerCase().includes(q);
-       tile.hidden=!show;
-       if(show)count++;
-     });
-     group.hidden=count===0;
-     visible+=count;
-   });
-   empty.hidden=visible!==0;
- });
-})();
-</script>
-
-</body></html>`],{type:'text/html;charset=utf-8'}))}
+  return out(new Blob([`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(base)}</title></head><body>${h}</body></html>`],{type:'text/html;charset=utf-8'}))}
  throw U(UNSUP)}
 
 async function convert(f){
@@ -1280,5 +1254,30 @@ setMode(window.FC_MODE||requestedMode||location.hash.slice(1));
 })();
 
 </script>
+
+<script>
+(function(){
+ const search=document.getElementById('toolSearch');
+ if(!search)return;
+ const groups=[...document.querySelectorAll('.tool-group')];
+ const empty=document.getElementById('toolEmpty');
+ search.addEventListener('input',function(){
+   const q=this.value.trim().toLocaleLowerCase();
+   let visible=0;
+   groups.forEach(group=>{
+     let count=0;
+     group.querySelectorAll('.tool-tile').forEach(tile=>{
+       const show=!q||tile.textContent.toLocaleLowerCase().includes(q);
+       tile.hidden=!show;
+       if(show)count++;
+     });
+     group.hidden=count===0;
+     visible+=count;
+   });
+   empty.hidden=visible!==0;
+ });
+})();
+</script>
+
 </body>
 </html>
