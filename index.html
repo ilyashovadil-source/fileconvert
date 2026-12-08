@@ -251,15 +251,7 @@ body:is([data-mode=split],[data-mode=delpages]) :is(#all,#dlAll,[data-a=conv],#m
 </div>
 </div>
 
-<div class="card priv2"><b>🔒</b><div><h3 style="margin:0">Конфиденциальность</h3><span style="color:var(--mu)">Файлы обрабатываются непосредственно на вашем устройстве и не отправляются на сервер.</span></div></div>
 
-<div class="fl">
-<div><h2>🖼 Изображения</h2><p>JPG, PNG, WEBP, BMP, PDF. Размер, качество, поворот, фон.</p></div>
-<div><h2>📄 PDF</h2><p>PDF → PNG/JPG, изображения и TXT → PDF, объединение, разделение и удаление страниц PDF, звук из видео.</p></div>
-<div><h2>📊 Таблицы и документы</h2><p>CSV ⇄ XLSX, DOCX → TXT/HTML, HTML → TXT/PDF.</p></div>
-</div>
-<nav class="tools" aria-label="Инструменты"><b>Инструменты</b><a href="jpg-v-pdf.html">JPG в PDF</a><a href="pdf-v-jpg.html">PDF в JPG</a><a href="pdf-v-png.html">PDF в PNG</a><a href="html-v-pdf.html">HTML в PDF</a><a href="txt-v-pdf.html">TXT в PDF</a><a href="word-v-txt.html">Word в TXT</a><a href="word-v-html.html">Word в HTML</a><a href="excel-v-csv.html">Excel в CSV</a><a href="csv-v-excel.html">CSV в Excel</a><a href="obedinit-pdf.html">Объединить PDF</a><a href="razdelit-pdf.html">Разделить PDF</a><a href="video-v-audio.html">Видео в аудио</a><a href="udalit-stranicy-pdf.html">Удалить страницы PDF</a><a href="pdf-v-word.html">PDF в Word</a><br><a href="privacy.html">Политика конфиденциальности</a></nav>
-<footer>FileConvert · Бесплатный конвертер файлов. Обработка выполняется локально в браузере; для загрузки библиотек требуется интернет.</footer>
 </div>
 
 <dialog id="convertDlg" aria-labelledby="convertTitle">
@@ -1011,6 +1003,11 @@ setMode(window.FC_MODE||requestedMode||location.hash.slice(1));
  ["или перетащите файлы сюда","or drag and drop files here","o arrastra los archivos aquí","ou déposez les fichiers ici","oder Dateien hierher ziehen","ou arraste os arquivos para cá","或将文件拖放到此处","أو اسحب الملفات وأفلتها هنا","या फ़ाइलें यहाँ खींचें","またはファイルをここにドラッグ","немесе файлдарды осында сүйреңіз"],
  ["Поддерживается пакетная обработка · Без регистрации · Бесплатно","Batch processing · No registration · Free","Procesamiento por lotes · Sin registro · Gratis","Traitement par lots · Sans inscription · Gratuit","Stapelverarbeitung · Keine Registrierung · Kostenlos","Processamento em lote · Sem cadastro · Grátis","支持批量处理 · 无需注册 · 免费","معالجة متعددة · دون تسجيل · مجانًا","बैच प्रोसेसिंग · पंजीकरण नहीं · मुफ़्त","一括処理対応 · 登録不要 · 無料","Топтап өңдеу · Тіркелусіз · Тегін"],
  ["🗜️ Сжатие файлов","🗜️ File compression","🗜️ Compresión de archivos","🗜️ Compression de fichiers","🗜️ Dateikomprimierung","🗜️ Compactação de arquivos","🗜️ 文件压缩","🗜️ ضغط الملفات","🗜️ फ़ाइल संपीड़न","🗜️ ファイル圧縮","🗜️ Файлдарды сығу"],
+  ["Сжатие файлов","File compression","Compresión de archivos","Compression de fichiers","Dateikomprimierung","Compactação de arquivos","文件压缩","ضغط الملفات","फ़ाइल संपीड़न","ファイル圧縮","Файлдарды сығу"],
+  ["Уменьшите размер изображения или PDF прямо в браузере.","Reduce the size of an image or PDF right in your browser.","Reduce el tamaño de una imagen o PDF directamente en tu navegador.","Réduisez la taille d’une image ou d’un PDF directement dans votre navigateur.","Verkleinern Sie Bilder oder PDFs direkt in Ihrem Browser.","Reduza o tamanho de uma imagem ou PDF diretamente no navegador.","直接在浏览器中缩小图像或 PDF 文件。","قلّل حجم الصورة أو ملف PDF مباشرةً في المتصفح.","अपने ब्राउज़र में सीधे इमेज या PDF का आकार घटाएँ।","ブラウザーで画像やPDFのサイズを直接縮小します。","Браузерде сурет немесе PDF өлшемін азайтыңыз."],
+  ["Файл (JPG, PNG, WEBP)","File (JPG, PNG, WEBP)","Archivo (JPG, PNG, WEBP)","Fichier (JPG, PNG, WEBP)","Datei (JPG, PNG, WEBP)","Arquivo (JPG, PNG, WEBP)","文件（JPG、PNG、WEBP）","ملف (JPG، PNG، WEBP)","फ़ाइल (JPG, PNG, WEBP)","ファイル（JPG、PNG、WEBP）","Файл (JPG, PNG, WEBP)"],
+  ["Сжимаю…","Compressing…","Comprimiendo…","Compression…","Wird komprimiert…","Comprimindo…","正在压缩…","جارٍ الضغط…","संपीड़ित हो रहा है…","圧縮中…","Сығылуда…"],
+  ["Готово:","Done:","Listo:","Terminé :","Fertig:","Concluído:","完成：","تم:","हो गया:","完了：","Дайын:"]
  ["Уменьшите размер изображения или PDF. Обработка выполняется прямо в браузере.","Reduce the size of an image or PDF. Processing happens in your browser.","Reduce el tamaño de una imagen o PDF. El procesamiento se realiza en tu navegador.","Réduisez la taille d’une image ou d’un PDF. Le traitement s’effectue dans votre navigateur.","Verkleinern Sie Bilder oder PDFs. Die Verarbeitung erfolgt direkt im Browser.","Reduza o tamanho de uma imagem ou PDF. O processamento acontece no navegador.","缩小图像或 PDF 文件。处理直接在浏览器中进行。","قلّل حجم الصورة أو ملف PDF. تتم المعالجة مباشرة في المتصفح.","इमेज या PDF का आकार घटाएँ। प्रोसेसिंग सीधे ब्राउज़र में होती है।","画像やPDFのサイズを縮小します。処理はブラウザー内で行われます。","Сурет немесе PDF өлшемін азайтыңыз. Өңдеу браузерде орындалады."],
  ["Файл (JPG, PNG, WEBP, PDF)","File (JPG, PNG, WEBP, PDF)","Archivo (JPG, PNG, WEBP, PDF)","Fichier (JPG, PNG, WEBP, PDF)","Datei (JPG, PNG, WEBP, PDF)","Arquivo (JPG, PNG, WEBP, PDF)","文件（JPG、PNG、WEBP、PDF）","ملف (JPG، PNG، WEBP، PDF)","फ़ाइल (JPG, PNG, WEBP, PDF)","ファイル（JPG、PNG、WEBP、PDF）","Файл (JPG, PNG, WEBP, PDF)"],
  ["Желаемый размер (КБ)","Target size (KB)","Tamaño deseado (KB)","Taille souhaitée (Ko)","Gewünschte Größe (KB)","Tamanho desejado (KB)","目标大小（KB）","الحجم المستهدف (KB)","लक्षित आकार (KB)","目標サイズ（KB）","Қажетті өлшем (КБ)"],
