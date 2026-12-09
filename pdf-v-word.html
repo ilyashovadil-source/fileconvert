@@ -35,11 +35,22 @@ progress::-webkit-progress-bar{background:var(--bd);border-radius:99px}progress:
 .hide{display:none!important}small{display:block;color:var(--mut);font-size:12px;line-height:1.6}
 @media(max-width:600px){main{padding:18px 14px 44px}main>p:first-child{margin-bottom:22px}h1{font-size:34px}.row{grid-template-columns:1fr;gap:12px}.card{padding:16px;border-radius:16px}.drop{padding:30px 14px}button{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+.pdf-tools-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}.pdf-tools-nav a{display:inline-flex;align-items:center;padding:7px 11px;border:1px solid var(--bd);border-radius:999px;background:var(--card);font-size:13px;font-weight:600;color:var(--tx)}.pdf-tools-nav a:hover{border-color:var(--ac);text-decoration:none;color:var(--ac)}@media(max-width:420px){.pdf-tools-nav{gap:6px}.pdf-tools-nav a{font-size:12px;padding:6px 9px}}
 </style>
 </head>
 <body>
 <main>
 <p><a href="./">FileConvert</a></p>
+<nav aria-label="Другие инструменты PDF" class="pdf-tools-nav">
+ <a href="obrezat-pdf.html">Обрезка PDF</a>
+ <a href="pdf-v-markdown.html">PDF в Markdown</a>
+ <a href="pdf-v-excel.html">PDF в Excel</a>
+ <a href="sravnit-pdf.html">Сравнить PDF</a>
+ <a href="skryt-dannye-pdf.html">Скрыть данные</a>
+ <a href="zapolnit-pdf-formu.html">Заполнить PDF-формы</a>
+ <a href="zashchitit-pdf-parolem.html">Защитить паролем</a>
+ <a href="snyat-parol-pdf.html">Снять пароль</a>
+</nav>
 <h1>PDF в Word</h1>
 <p class="lead">Получите редактируемый DOCX: абзацы, заголовки и таблицы. Сканы распознаются через OCR. Файл остаётся на вашем устройстве.</p>
 
