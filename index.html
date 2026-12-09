@@ -116,7 +116,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 #mergeBig{display:none}
 body[data-mode=merge] #mergeBig{display:inline-block}
 body[data-mode=merge] #all,body[data-mode=merge] #dlAll,body[data-mode=merge] [data-a=conv],body[data-mode=merge] #merge,body[data-mode=merge] #optsCard,body[data-mode=merge] .mchk,
-body:is([data-mode=split],[data-mode=delpages]) :is(#all,#dlAll,[data-a=conv],#merge,#mergePdf,#optsCard,.ord,.mchk){display:none}
+body:is([data-mode=split],[data-mode=delpages],[data-mode=rotate],[data-mode=pagenum],[data-mode=watermark]) :is(#all,#dlAll,[data-a=conv],#merge,#mergePdf,#optsCard,.ord,.mchk){display:none}
 /* окно конвертации */
 #convertDlg{width:min(760px,94vw);max-width:760px;max-height:88vh;overflow:auto;padding:0;border-radius:22px}
 #convertDlg::backdrop{background:rgba(8,14,28,.64);backdrop-filter:blur(4px)}
@@ -172,6 +172,18 @@ body:is([data-mode=split],[data-mode=delpages]) :is(#all,#dlAll,[data-a=conv],#m
 .pc.del::after{content:"✓";position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:99px;background:var(--er);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
 @media(max-width:600px){#pagesDlg{width:100vw;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;border:0}.convert-note{margin:10px 16px 0}}
 .compress-panel{display:none;max-width:860px;margin:18px auto}body[data-mode=compress] .compress-panel{display:block}body[data-mode=compress] #drop,body[data-mode=compress] #modeNote,body[data-mode=compress] #optsCard,body[data-mode=compress] #listCard,body[data-mode=compress] #mergeBig,body[data-mode=compress] #all,body[data-mode=compress] #dlAll{display:none!important}#compressDownload{display:inline-block;text-decoration:none}
+.menu.sm{min-width:230px;grid-template-columns:1fr}
+#toolDlg .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#advancedDlg{width:min(900px,95vw);max-width:900px;max-height:90vh;overflow:auto}
+#advancedDlg .preview{max-height:55vh;overflow:auto;border:1px solid var(--bd);border-radius:10px;padding:12px;background:var(--bg)}
+#redactCanvas{display:block;max-width:100%;height:auto;margin:auto;touch-action:none;cursor:crosshair;background:#fff}
+#diffOutput{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace}
+.diff-del{background:rgba(220,53,69,.18);color:var(--er);text-decoration:line-through}
+.diff-add{background:rgba(22,134,83,.18);color:var(--ok)}
+.adv-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.adv-fields label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mu)}
+.adv-fields input,.adv-fields select{width:100%;padding:9px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx)}
+@media(max-width:600px){#advancedDlg{width:100vw;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;border:0}#advancedDlg .preview{max-height:48vh}}
 </style>
 </head>
 <body>
@@ -187,9 +199,11 @@ body:is([data-mode=split],[data-mode=delpages]) :is(#all,#dlAll,[data-a=conv],#m
 <div class="dd"><button class="nb ddb">Конвертировать<s></s></button>
 <div class="menu">
 <div><h4>В PDF</h4><button data-mode="heic2jpg">HEIC в JPG</button><button data-mode="jpg2pdf">JPG в PDF</button><button data-mode="html2pdf">HTML в PDF</button><button data-mode="txt2pdf">TXT в PDF</button></div>
-<div><h4>Из PDF</h4><button data-mode="pdf2jpg">PDF в JPG</button><button data-mode="pdf2png">PDF в PNG</button><button data-mode="pdf2docx">PDF в Word</button></div>
+<div><h4>Из PDF</h4><button data-mode="pdf2jpg">PDF в JPG</button><button data-mode="pdf2png">PDF в PNG</button><button data-mode="pdf2docx">PDF в Word</button><button data-mode="pdf2md">PDF в Markdown</button><button data-mode="pdf2xlsx">PDF в Excel</button></div>
 <div><h4>Документы</h4><button data-mode="docx2txt">Word в TXT</button><button data-mode="docx2html">Word в HTML</button><button data-mode="xlsx2csv">Excel в CSV</button><button data-mode="csv2xlsx">CSV в Excel</button></div>
 </div></div>
+<div class="dd"><button class="nb ddb">Редактировать<s></s></button>
+<div class="menu sm"><div><h4>Редактировать PDF</h4><button data-mode="rotate">Повернуть PDF</button><button data-mode="crop">Обрезка PDF</button><button data-mode="pagenum">Номера страниц</button><button data-mode="watermark">Водяной знак</button><button data-mode="redact">Скрыть данные в PDF</button><button data-mode="fillform">Заполнение PDF-форм</button><button data-mode="compare">Сравнить два PDF</button></div></div></div>
 </nav>
 <select id="languageSelect" class="btn" aria-label="Language" title="Language"><option value="auto">🌐 Auto</option><option value="en">English</option><option value="ru">Русский</option><option value="kk">Қазақша</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="zh">中文</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="ja">日本語</option></select><button class="btn" id="theme" title="Theme">🌓</button>
 </header>
@@ -308,13 +322,52 @@ body:is([data-mode=split],[data-mode=delpages]) :is(#all,#dlAll,[data-a=conv],#m
 <div class="err" id="spErr"></div>
 <div class="row"><button class="btn" id="spCancel">Отмена</button><button class="btn pr" id="spGo">Разделить</button></div>
 </dialog>
+<dialog id="toolDlg">
+<h3 id="tlTitle"></h3>
+<p class="sub" id="tlName"></p>
+<div id="tl_crop" class="hide">
+ <p class="hint">Укажите поля, которые нужно убрать. Единицы измерения — миллиметры. Обрезка меняет видимую область страницы, но не удаляет исходное содержимое за её пределами.</p>
+ <div class="two"><label>Сверху (мм)<input id="crTop" type="number" min="0" max="500" value="0"></label><label>Снизу (мм)<input id="crBottom" type="number" min="0" max="500" value="0"></label><label>Слева (мм)<input id="crLeft" type="number" min="0" max="500" value="0"></label><label>Справа (мм)<input id="crRight" type="number" min="0" max="500" value="0"></label></div>
+ </div>
+ <div id="tl_rotate" class="hide">
+<label>Угол поворота<select id="rtAngle"><option value="90">90° по часовой стрелке</option><option value="180">180°</option><option value="270">90° против часовой стрелки</option></select></label>
+<label>Страницы<input id="rtPages" placeholder="пусто — все страницы, или например: 1-3, 5" autocomplete="off"></label>
+</div>
+<div id="tl_pagenum" class="hide">
+<div class="two">
+<label>Позиция<select id="pnPos"><option value="bc">Снизу по центру</option><option value="br">Снизу справа</option><option value="bl">Снизу слева</option><option value="tc">Сверху по центру</option><option value="tr">Сверху справа</option><option value="tl">Сверху слева</option></select></label>
+<label>Формат<select id="pnFmt"><option value="n">1</option><option value="nn">1 / 10</option><option value="dash">- 1 -</option></select></label>
+<label>Начать с номера<input id="pnStart" type="number" value="1" min="0" max="9999"></label>
+<label>Размер шрифта<input id="pnSize" type="number" value="11" min="6" max="48"></label>
+</div>
+<label>Пропустить первые страницы (например, титульный лист)<input id="pnSkip" type="number" value="0" min="0" max="999"></label>
+</div>
+<div id="tl_watermark" class="hide">
+<label>Текст водяного знака<input id="wmText" value="КОНФИДЕНЦИАЛЬНО" maxlength="60" autocomplete="off"></label>
+<div class="two">
+<label>Расположение<select id="wmPos"><option value="diag">По диагонали</option><option value="center">По центру горизонтально</option></select></label>
+<label>Прозрачность<select id="wmOp"><option value="0.15">Сильная (15%)</option><option value="0.25" selected>Средняя (25%)</option><option value="0.45">Слабая (45%)</option></select></label>
+</div>
+</div>
+<div class="err" id="tlErr"></div>
+<div class="row"><button class="btn" id="tlCancel">Отмена</button><button class="btn pr" id="tlGo">Применить</button></div>
+</dialog>
+<dialog id="advancedDlg" aria-labelledby="advTitle">
+ <div class="convert-head"><div><h3 id="advTitle">PDF-инструмент</h3><p id="advName"></p></div><button class="btn sm" id="advClose" aria-label="Закрыть">✕</button></div>
+ <div class="convert-files">
+  <section id="adv_compare" class="hide"><label>Второй PDF-файл<input id="compareFile" type="file" accept="application/pdf"></label><button class="btn pr" id="compareGo">Сравнить</button><p class="fm" id="compareStatus"></p><div class="preview"><div id="diffOutput"></div></div></section>
+  <section id="adv_redact" class="hide"><p class="hint">Выберите область мышью или пальцем. Добавленные чёрные прямоугольники будут необратимо встроены в изображение каждой страницы; весь документ будет растеризован.</p><div class="act" style="justify-content:center;margin-bottom:10px"><button class="btn sm" id="redactPrev">← Предыдущая</button><span id="redactPageInfo" class="convert-count"></span><button class="btn sm" id="redactNext">Следующая →</button><button class="btn sm" id="redactUndo">Отменить область</button></div><canvas id="redactCanvas"></canvas><p class="fm" id="redactStatus"></p></section>
+  <section id="adv_fillform" class="hide"><p class="hint">Поддерживаются текстовые поля, флажки, списки и переключатели AcroForm. Если PDF не содержит интерактивных полей, заполнить его таким способом нельзя.</p><div id="formFields" class="adv-fields"></div></section>
+ </div>
+ <div class="convert-foot"><span class="convert-count" id="advHint"></span><div class="act"><button class="btn" id="advCancel">Закрыть</button><button class="btn pr" id="advApply">Сохранить PDF</button></div></div>
+</dialog>
 <div id="toasts"></div>
 
 <script>
 'use strict';
 const $=s=>document.querySelector(s), esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KIND={jpg:'img',jpeg:'img',png:'img',webp:'img',gif:'img',bmp:'img',svg:'img',heic:'img',heif:'img',pdf:'pdf',txt:'txt',html:'html',htm:'html',csv:'csv',xlsx:'xlsx',docx:'docx',pptx:'pptx',mp4:'video',m4v:'video',mov:'video',webm:'video',ogv:'video',mkv:'video',avi:'video'};
-const TG={img:['jpg','png','webp','bmp','pdf','webm'], pdf:['png','jpg','docx'],txt:['pdf'],html:['txt','pdf'],csv:['xlsx','pdf'],xlsx:['csv','pdf'],docx:['txt','html','pdf'],pptx:[],video:['mp3','wav']};
+const TG={img:['jpg','png','webp','bmp','pdf','webm'], pdf:['png','jpg','docx','md','xlsx'],txt:['pdf'],html:['txt','pdf'],csv:['xlsx','pdf'],xlsx:['csv','pdf'],docx:['txt','html','pdf'],pptx:[],video:['mp3','wav']};
 const MIME={png:'image/png',jpg:'image/jpeg',webp:'image/webp',bmp:'image/bmp'};
 const MERGE_T=new Set(['pdf','txt','html','xlsx']); /* форматы, которые можно собрать в один файл */
 const UNSUP='Этот формат пока не поддерживается для локальной конвертации.';
@@ -547,6 +600,31 @@ async function pdfToDocx(f){
  if(!any)throw U('Текст не найден: страницы пустые или изображение слишком нечёткое.');
  return docxBlob(pages)}
 
+/* ---------- PDF: Markdown и таблицы Excel ---------- */
+async function pdfTextPages(file){
+ lib(window.pdfjsLib,'pdf.js');
+ const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,all=[];
+ for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p),paras=await pageParas(page);all.push(paras);}
+ return all;
+}
+async function pdfToMarkdown(f){
+ const pages=await pdfTextPages(f.file);if(!pages.some(p=>p.length))throw U('В PDF не найден текстовый слой. Для сканов сначала выполните OCR в режиме «PDF в Word».');
+ return pages.map((p,i)=>`## Страница ${i+1}\n\n${p.map(x=>x.trim()).filter(Boolean).join('\n\n')}`).join('\n\n---\n\n')+'\n';
+}
+async function pdfToExcel(f){
+ lib(window.pdfjsLib,'pdf.js');lib(window.XLSX,'SheetJS');
+ const pdf=await pdfjsLib.getDocument({data:await f.file.arrayBuffer()}).promise,wb=XLSX.utils.book_new();let found=0;
+ for(let p=1;p<=pdf.numPages;p++){
+  const page=await pdf.getPage(p),tc=await page.getTextContent(),items=tc.items.filter(i=>i.str&&i.transform).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5],w:i.width||Math.max(1,i.str.length*4)})).filter(i=>i.s);
+  items.sort((a,b)=>b.y-a.y||a.x-b.x);const lines=[];
+  for(const it of items){let line=lines[lines.length-1];if(!line||Math.abs(line.y-it.y)>3)lines.push(line={y:it.y,items:[]});line.items.push(it)}
+  const rows=lines.map(l=>{l.items.sort((a,b)=>a.x-b.x);const cells=[];let cur='',end=null;for(const it of l.items){if(end!==null&&it.x-end>18){cells.push(cur.trim());cur=''}cur+=(cur?' ':'')+it.s;end=it.x+it.w}cells.push(cur.trim());return cells.filter(Boolean)}).filter(r=>r.length>=2);
+  if(rows.length>=2){const cols=Math.max(...rows.map(r=>r.length));const normalized=rows.filter(r=>r.length>=2).map(r=>Array.from({length:cols},(_,i)=>r[i]||''));if(normalized.length>=2){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(normalized),`Страница ${p}`.slice(0,31));found++}}
+ }
+ if(!found)throw U('Таблицы не обнаружены. PDF может содержать обычный текст, скан или таблицу без распознаваемого расположения колонок.');
+ return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
 /* ---------- conversion core ---------- */
 
 
@@ -560,6 +638,8 @@ async function run(f){
   if(t==='pdf')return out(await imgsPdf([f],o));
   const c=await toCanvas(f.file,o,t);
   return out(t==='bmp'?bmp(c):await toBlob(c,MIME[t],o.q))}
+ if(f.kind==='pdf'&&t==='md')return out(new Blob([await pdfToMarkdown(f)],{type:'text/markdown;charset=utf-8'}),'md');
+ if(f.kind==='pdf'&&t==='xlsx')return out(await pdfToExcel(f),'xlsx');
  if(f.kind==='pdf'&&t==='docx')return out(await pdfToDocx(f),'docx');
  if(f.kind==='pdf'){
   lib(window.pdfjsLib,'pdf.js');
@@ -664,6 +744,8 @@ function addFiles(list){
  render();
  if(cur==='split'&&added[0]&&added[0].kind==='pdf')openSplit(added[0]);
  else if(cur==='delpages'&&added[0]&&added[0].kind==='pdf')openPages(added[0]);
+ else if(EDIT_MODES.includes(cur)&&added[0]&&added[0].kind==='pdf')openTool(added[0],cur);
+ else if(ADV_MODES.includes(cur)&&added[0]&&added[0].kind==='pdf')openAdvanced(added[0],cur);
  else if(added.length&&cur!=='merge')openConvertDialog()}
 function removeF(id){const f=files.find(x=>x.id===id);if(!f)return;resetCombined();freeRes(f);f.url&&URL.revokeObjectURL(f.url);files=files.filter(x=>x!==f);render()}
 const ICON={img:'🖼️',pdf:'📕',docx:'📘',xlsx:'📗',csv:'📗',txt:'📝',html:'🌐',pptx:'📙',video:'🎬'};
@@ -916,6 +998,101 @@ async function savePages(keepMarked){
 $('#pgDelete').onclick=()=>savePages(false);
 $('#pgKeep').onclick=()=>savePages(true);
 
+/* ---------- Повернуть PDF / Номера страниц / Водяной знак ---------- */
+const tdlg=$('#toolDlg'),TL={
+ crop:{t:'✂️ Обрезка PDF',sfx:'-cropped',ok:'Поля PDF обрезаны'},
+ rotate:{t:'🔄 Повернуть PDF',sfx:'-rotated',ok:'Страницы повёрнуты'},
+ pagenum:{t:'🔢 Номера страниц',sfx:'-numbered',ok:'Номера страниц добавлены'},
+ watermark:{t:'💧 Водяной знак',sfx:'-watermark',ok:'Водяной знак добавлен'}};
+let tlF=null,tlM='';
+function openTool(f,m){
+ tlF=f;tlM=m;$('#tlTitle').textContent=TL[m].t;$('#tlName').textContent=f.name+(f.pages?` · ${f.pages} стр.`:'');
+ Object.keys(TL).forEach(k=>$('#tl_'+k).classList.toggle('hide',k!==m));
+ $('#tlErr').textContent='';$('#rtPages').value='';
+ if(tdlg.showModal)tdlg.showModal();else tdlg.setAttribute('open','')}
+function wmImage(text){
+ const c=document.createElement('canvas'),x=c.getContext('2d'),font='700 120px Inter,Arial,sans-serif';
+ x.font=font;const w=Math.ceil(x.measureText(text).width)+60,h=200;c.width=w;c.height=h;
+ x.font=font;x.fillStyle='#707070';x.textAlign='center';x.textBaseline='middle';x.fillText(text,w/2,h/2);
+ return new Promise((ok,no)=>c.toBlob(b=>b?b.arrayBuffer().then(a=>ok({buf:a,w:w/2,h:h/2})):no(U('Не удалось создать водяной знак')),'image/png'))}
+async function applyTool(){
+ if(!tlF)return;const m=tlM,bt=$('#tlGo');bt.disabled=true;$('#tlErr').textContent='';
+ try{
+  const {degrees,rgb,StandardFonts}=PL(),d=await loadPdfLib(tlF.file),pages=d.getPages(),n=pages.length;
+  if(m==='crop'){
+   const mm=72/25.4,top=Math.max(0,+$('#crTop').value||0)*mm,bottom=Math.max(0,+$('#crBottom').value||0)*mm,left=Math.max(0,+$('#crLeft').value||0)*mm,right=Math.max(0,+$('#crRight').value||0)*mm;
+   pages.forEach(pg=>{const {width:w,height:h}=pg.getSize(),x=pg.getCropBox();const nx=x.x+left,ny=x.y+bottom,nw=x.width-left-right,nh=x.height-top-bottom;if(nw<10||nh<10)throw U('Слишком большие поля: область страницы должна оставаться не меньше 10 пунктов.');pg.setCropBox(nx,ny,nw,nh)})}
+  else if(m==='rotate'){
+   const a=+$('#rtAngle').value,v=$('#rtPages').value.trim();
+   const sel=v?new Set(parseRanges(v,n).flatMap(r=>r.idx)):new Set(pages.map((_,i)=>i));
+   pages.forEach((pg,i)=>{if(sel.has(i))pg.setRotation(degrees((pg.getRotation().angle+a)%360))})}
+  else if(m==='pagenum'){
+   const font=await d.embedFont(StandardFonts.Helvetica),pos=$('#pnPos').value,fmt=$('#pnFmt').value,
+    start=Math.max(0,parseInt($('#pnStart').value)||1),size=Math.min(48,Math.max(6,parseInt($('#pnSize').value)||11)),skip=Math.max(0,parseInt($('#pnSkip').value)||0);
+   if(skip>=n)throw U('Нельзя пропустить все страницы');
+   const last=start+n-skip-1;
+   pages.forEach((pg,i)=>{
+    if(i<skip)return;
+    const num=start+i-skip,t=fmt==='nn'?`${num} / ${last}`:fmt==='dash'?`- ${num} -`:String(num),
+     {width:W,height:H}=pg.getSize(),tw=font.widthOfTextAtSize(t,size),mg=28,
+     x=pos[1]==='l'?mg:pos[1]==='r'?W-mg-tw:(W-tw)/2,y=pos[0]==='b'?mg:H-mg-size;
+    pg.drawText(t,{x,y,size,font,color:rgb(.2,.2,.2)})})}
+  else{
+   const text=$('#wmText').value.trim();if(!text)throw U('Введите текст водяного знака');
+   const op=+$('#wmOp').value,diag=$('#wmPos').value==='diag',{buf,w,h}=await wmImage(text),img=await d.embedPng(buf);
+   pages.forEach(pg=>{
+    const {width:W,height:H}=pg.getSize(),lim=diag?Math.hypot(W,H)*.62:W*.8,k=lim/w,iw=w*k,ih=h*k,
+     t=diag?Math.atan2(H,W):0,cx=W/2,cy=H/2,
+     x=cx-(iw/2*Math.cos(t)-ih/2*Math.sin(t)),y=cy-(iw/2*Math.sin(t)+ih/2*Math.cos(t));
+    pg.drawImage(img,{x,y,width:iw,height:ih,opacity:op,rotate:degrees(t*180/Math.PI)})})}
+  save(pdfBlob(await d.save()),tlF.name.replace(/\.[^.]+$/,'')+TL[m].sfx+'.pdf');
+  tdlg.close();toast(TL[m].ok,'o')
+ }catch(e){console.error(e);$('#tlErr').textContent=e.u?e.message:'Не удалось обработать PDF. Файл повреждён или защищён паролем.'}
+ finally{bt.disabled=false}}
+$('#tlGo').onclick=applyTool;$('#tlCancel').onclick=()=>tdlg.close();
+
+/* ---------- Сравнение PDF, редактирование областей и AcroForm ---------- */
+const advDlg=$('#advancedDlg');let advFile=null,advMode='',comparePdfFile=null,redactPdf=null,redactPage=1,redactRects={},redactDrag=null,redactViewport=null,formDoc=null,formFields=[];
+function openAdvanced(f,m){
+ advFile=f;advMode=m;$('#advTitle').textContent=MODES[m].t;$('#advName').textContent=f.name;$('#advHint').textContent='Обработка выполняется в браузере.';
+ ['compare','redact','fillform'].forEach(k=>$('#adv_'+k).classList.toggle('hide',k!==m));
+ $('#advApply').classList.toggle('hide',m==='compare');$('#advApply').disabled=false;$('#advHint').textContent=m==='compare'?'Выберите второй PDF-файл.':m==='redact'?'Выделяйте области для скрытия.':'Заполните найденные поля формы.';
+ $('#compareStatus').textContent='';$('#diffOutput').innerHTML='';$('#compareFile').value='';
+ if(advDlg.showModal)advDlg.showModal();else advDlg.setAttribute('open','');
+ if(m==='redact')loadRedactPreview();if(m==='fillform')loadFormFields();
+}
+function closeAdvanced(){if(advDlg.open)advDlg.close();redactPdf=null;formDoc=null;}
+$('#advClose').onclick=closeAdvanced;$('#advCancel').onclick=closeAdvanced;
+function pdfTextLines(pdf){return (async()=>{const out=[];for(let p=1;p<=pdf.numPages;p++){const pg=await pdf.getPage(p),paras=await pageParas(pg);out.push(...paras)}return out})()}
+function diffHtml(a,b){
+ const A=a.split(/\r?\n/),B=b.split(/\r?\n/);let ops=[];
+ if(A.length*B.length>1500000){let i=0;while(i<A.length&&i<B.length&&A[i]===B[i]){ops.push(['=',A[i++]]);}let ai=A.length-1,bi=B.length-1,tail=[];while(ai>=i&&bi>=i&&A[ai]===B[bi])tail.unshift(['=',A[ai--]]);ops.push(...A.slice(i,ai+1).map(x=>['-',x]),...B.slice(i,bi+1).map(x=>['+',x]),...tail)}
+ else{const dp=Array.from({length:A.length+1},()=>new Uint32Array(B.length+1));for(let i=A.length-1;i>=0;i--)for(let j=B.length-1;j>=0;j--)dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);let i=0,j=0;while(i<A.length||j<B.length){if(i<A.length&&j<B.length&&A[i]===B[j])ops.push(['=',A[i++]]),j++;else if(j<B.length&&(i===A.length||dp[i][j+1]>=dp[i+1][j]))ops.push(['+',B[j++]]);else ops.push(['-',A[i++]])}}
+ return ops.map(([k,v])=>`<span class="${k==='-'?'diff-del':k==='+'?'diff-add':''}">${k==='-'?'− ':k==='+'?'+ ':'  '}${esc(v)}</span>`).join('\n');
+}
+$('#compareGo').onclick=async()=>{const f=$('#compareFile').files[0];if(!f){$('#compareStatus').textContent='Выберите второй PDF.';return}const b=$('#compareGo');b.disabled=true;$('#compareStatus').textContent='Извлекаю текст…';try{lib(window.pdfjsLib,'pdf.js');const [pa,pb]=await Promise.all([pdfjsLib.getDocument({data:await advFile.file.arrayBuffer()}).promise,pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise]);const [a,c]=await Promise.all([pdfTextLines(pa),pdfTextLines(pb)]);const sa=a.join('\n'),sb=c.join('\n');if(!sa&&!sb)throw U('В обоих PDF не найден текстовый слой. Сканированные документы нужно предварительно распознать.');$('#diffOutput').innerHTML=diffHtml(sa,sb);$('#compareStatus').textContent=`Сравнение завершено. Первый PDF: ${pa.numPages} стр.; второй: ${pb.numPages} стр. Зелёным отмечен добавленный текст, красным — удалённый.`}catch(e){$('#compareStatus').textContent=e.u?e.message:'Не удалось сравнить PDF. Проверьте файлы и наличие пароля.'}finally{b.disabled=false}};
+async function loadRedactPreview(){try{lib(window.pdfjsLib,'pdf.js');redactPdf=await pdfjsLib.getDocument({data:await advFile.file.arrayBuffer()}).promise;redactPage=1;redactRects={};await drawRedactPage()}catch(e){$('#redactStatus').textContent='Не удалось открыть PDF. Возможно, файл повреждён или защищён паролем.'}}
+async function drawRedactPage(){if(!redactPdf)return;const pg=await redactPdf.getPage(redactPage),base=pg.getViewport({scale:1}),scale=Math.min(2,1800/base.width,Math.sqrt(14000000/(base.width*base.height)));redactViewport=pg.getViewport({scale});const c=$('#redactCanvas');c.width=Math.ceil(redactViewport.width);c.height=Math.ceil(redactViewport.height);await pg.render({canvasContext:c.getContext('2d'),viewport:redactViewport}).promise;paintRedactRects();$('#redactPageInfo').textContent=`Страница ${redactPage} из ${redactPdf.numPages}`;$('#redactStatus').textContent=`Областей на странице: ${(redactRects[redactPage]||[]).length}`}
+function paintRedactRects(){const c=$('#redactCanvas'),x=c.getContext('2d');(redactRects[redactPage]||[]).forEach(r=>{x.fillStyle='#000';x.fillRect(r.x*c.width,r.y*c.height,r.w*c.width,r.h*c.height)})}
+$('#redactCanvas').addEventListener('pointerdown',e=>{if(!redactViewport)return;const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;redactDrag={x,y};e.currentTarget.setPointerCapture(e.pointerId)});
+$('#redactCanvas').addEventListener('pointerup',e=>{if(!redactDrag)return;const r=e.currentTarget.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)),a=redactDrag;redactDrag=null;const rect={x:Math.min(a.x,x),y:Math.min(a.y,y),w:Math.abs(x-a.x),h:Math.abs(y-a.y)};if(rect.w<.004||rect.h<.004)return;(redactRects[redactPage]||(redactRects[redactPage]=[])).push(rect);drawRedactPage()});
+$('#redactPrev').onclick=()=>{if(redactPage>1){redactPage--;drawRedactPage()}};$('#redactNext').onclick=()=>{if(redactPdf&&redactPage<redactPdf.numPages){redactPage++;drawRedactPage()}};$('#redactUndo').onclick=()=>{if(redactRects[redactPage]?.length){redactRects[redactPage].pop();drawRedactPage()}};
+async function loadFormFields(){try{const {PDFDocument}=PL();formDoc=await loadPdfLib(advFile.file);const form=formDoc.getForm();formFields=form.getFields();const host=$('#formFields');host.innerHTML='';if(!formFields.length){host.innerHTML='<p class="fm">В документе не найдены поля AcroForm.</p>';$('#advApply').disabled=true;return}$('#advApply').disabled=false;formFields.forEach((f,i)=>{const name=f.getName(),label=document.createElement('label');label.textContent=name;let el;if(typeof f.getText==='function'){el=document.createElement('input');el.type='text';el.value=f.getText()||''}else if(typeof f.isChecked==='function'){el=document.createElement('input');el.type='checkbox';el.checked=f.isChecked()}else if(typeof f.getOptions==='function'){el=document.createElement('select');f.getOptions().forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.append(o)});try{const selected=f.getSelected();el.value=Array.isArray(selected)?(selected[0]||''):(selected||'')}catch(e){}}else{el=document.createElement('input');el.type='text';el.disabled=true;el.placeholder='Тип поля не поддерживается'}el.dataset.field=String(i);label.append(el);host.append(label)})}catch(e){$('#formFields').textContent='Не удалось прочитать форму PDF. Возможно, документ повреждён или защищён паролем.';$('#advApply').disabled=true}}
+async function applyAdvanced(){const bt=$('#advApply');bt.disabled=true;try{
+ if(advMode==='redact'){
+  if(!redactPdf||!Object.values(redactRects).some(a=>a.length))throw U('Сначала выделите хотя бы одну область.');
+  const {PDFDocument}=PL(),src=await pdfjsLib.getDocument({data:await advFile.file.arrayBuffer()}).promise,out=await PDFDocument.create(),maxDim=1800;
+  for(let p=1;p<=src.numPages;p++){const pg=await src.getPage(p),v0=pg.getViewport({scale:1}),sc=Math.min(2,maxDim/v0.width,Math.sqrt(14000000/(v0.width*v0.height))),vp=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);const x=c.getContext('2d');await pg.render({canvasContext:x,viewport:vp}).promise;(redactRects[p]||[]).forEach(r=>{x.fillStyle='#000';x.fillRect(r.x*c.width,r.y*c.height,r.w*c.width,r.h*c.height)});const png=await out.embedPng(await (await toBlob(c,'image/png')).arrayBuffer()),size=pg.getViewport({scale:1});const page=out.addPage([size.width,size.height]);page.drawImage(png,{x:0,y:0,width:size.width,height:size.height});c.width=c.height=0;await tick()}
+  save(pdfBlob(await out.save()),advFile.name.replace(/\.pdf$/i,'')+'-redacted.pdf');toast('Готово. Страницы растеризованы, исходный текстовый слой удалён.','o');closeAdvanced();return;
+ }
+ if(advMode==='fillform'){
+  if(!formDoc||!formFields.length)throw U('В PDF не найдены поддерживаемые поля формы.');
+  $('#formFields').querySelectorAll('[data-field]').forEach(el=>{const f=formFields[+el.dataset.field];if(el.disabled)return;if(el.type==='checkbox'){el.checked?f.check():f.uncheck()}else if(typeof f.setText==='function')f.setText(el.value);else if(typeof f.select==='function'&&el.value)f.select(el.value)});
+  formDoc.getForm().updateFieldAppearances();save(pdfBlob(await formDoc.save()),advFile.name.replace(/\.pdf$/i,'')+'-filled.pdf');toast('PDF-форма сохранена.','o');closeAdvanced();return;
+ }
+ }catch(e){console.error(e);$('#advHint').textContent=e.u?e.message:'Не удалось обработать PDF. Проверьте файл, пароль и свободную память.'}finally{bt.disabled=false}}
+$('#advApply').onclick=applyAdvanced;
+
 /* ---------- режимы / навигация ---------- */
 
 const IMG=['jpg','jpeg','png','webp','bmp','gif','svg','heic','heif'],FM0='JPG, PNG, WEBP, GIF, BMP, SVG, HEIC, HEIF, PDF, DOCX, TXT, HTML, CSV, XLSX, PPTX, MP4, MOV, WEBM';
@@ -936,9 +1113,20 @@ const MODES={
  docx2html:{t:'Word в HTML',s:'Преобразуйте документ Word в веб-страницу.',ext:['docx'],target:'html',btn:'Выбрать Word файл'},
  xlsx2csv:{t:'Excel в CSV',s:'Каждый лист таблицы станет отдельным CSV.',ext:['xlsx'],target:'csv',btn:'Выбрать Excel файл'},
  csv2xlsx:{t:'CSV в Excel',s:'Преобразуйте CSV в таблицу XLSX.',ext:['csv'],target:'xlsx',btn:'Выбрать CSV файл'},
+ pdf2md:{t:'PDF в Markdown',s:'Извлеките текстовый слой PDF и сохраните его в формате Markdown.',ext:['pdf'],target:'md',btn:'Выбрать PDF файл',note:'<b>Важно:</b> извлекается существующий текстовый слой. Сканированные страницы без OCR не распознаются, сложная вёрстка и таблицы могут преобразоваться в обычный текст.'},
+ pdf2xlsx:{t:'PDF в Excel',s:'Попробуйте извлечь табличные данные из PDF в книгу Excel.',ext:['pdf'],target:'xlsx',btn:'Выбрать PDF файл',note:'<b>Важно:</b> результат зависит от структуры PDF. Инструмент ищет строки и колонки по координатам текста; сложные, сканированные и объединённые таблицы могут не распознаться.'},
  pdf2docx:{t:'PDF в Word',s:'Превратите PDF в документ Word. Сканы и фото страниц распознаются автоматически.',ext:['pdf'],target:'docx',btn:'Выбрать PDF файл',note:PNOTE},
  video2audio:{t:'Видео в аудио',s:'Достаньте звук из видео и сохраните его в MP3 или WAV.',ext:['mp4','m4v','mov','webm','ogv','mkv','avi'],target:'mp3',btn:'Выбрать видео',note:VNOTE},
- delpages:{t:'Удалить страницы PDF',s:'Отметьте ненужные страницы и сохраните PDF без них.',ext:['pdf'],one:1,btn:'Выбрать PDF файл'}};
+ delpages:{t:'Удалить страницы PDF',s:'Отметьте ненужные страницы и сохраните PDF без них.',ext:['pdf'],one:1,btn:'Выбрать PDF файл'},
+ crop:{t:'Обрезка PDF',s:'Уберите поля сверху, снизу, слева и справа на всех страницах.',ext:['pdf'],one:1,btn:'Выбрать PDF файл'},
+ compare:{t:'Сравнить два PDF',s:'Сравните текст двух PDF и посмотрите добавленные и удалённые фрагменты.',ext:['pdf'],one:1,btn:'Выбрать первый PDF'},
+ redact:{t:'Скрыть данные в PDF',s:'Выделите области для закрытия чёрными прямоугольниками.',ext:['pdf'],one:1,btn:'Выбрать PDF файл'},
+ fillform:{t:'Заполнение PDF-форм',s:'Заполните интерактивные поля AcroForm в PDF-документе.',ext:['pdf'],one:1,btn:'Выбрать PDF с формой'},
+ rotate:{t:'Повернуть PDF',s:'Поверните все или выбранные страницы PDF на 90°, 180° или 270°.',ext:['pdf'],one:1,btn:'Выбрать PDF файл'},
+ pagenum:{t:'Номера страниц PDF',s:'Добавьте нумерацию на страницы: выберите позицию, формат и размер.',ext:['pdf'],one:1,btn:'Выбрать PDF файл'},
+ watermark:{t:'Водяной знак PDF',s:'Нанесите текстовый водяной знак на все страницы PDF.',ext:['pdf'],one:1,btn:'Выбрать PDF файл'}};
+const EDIT_MODES=['rotate','crop','pagenum','watermark'];
+const ADV_MODES=['compare','redact','fillform'];
 let cur='convert';
 const closeDD=()=>document.querySelectorAll('.dd').forEach(x=>x.classList.remove('open'));
 function setMode(m){
@@ -949,7 +1137,8 @@ function setMode(m){
  const mn=$('#modeNote');mn.innerHTML=d.note||'';mn.classList.toggle('hide',!d.note);
  document.body.dataset.mode=m;if(!window.FC_MODE)document.title=(m==='convert'?'FileConvert — Конвертер файлов онлайн':d.t+' — FileConvert');
  document.querySelectorAll('header [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
- $('.dd').classList.toggle('on',!['convert','merge','split','video2audio','delpages','compress'].includes(m));
+ $('.dd').classList.toggle('on',!['convert','merge','split','video2audio','delpages','compress',...EDIT_MODES,...ADV_MODES].includes(m));
+ document.querySelectorAll('.dd')[1].classList.toggle('on',EDIT_MODES.includes(m)||ADV_MODES.includes(m));
  $('#mergePdf').classList.toggle('pr',m==='merge');
  closeDD();
  if(!window.FC_MODE){try{history.replaceState(null,'','#'+(m==='convert'?'':m))}catch(e){}}
@@ -1062,6 +1251,31 @@ setMode(window.FC_MODE||requestedMode||location.hash.slice(1));
  ["Страницы","Pages","Páginas","Pages","Seiten","Páginas","页面","الصفحات","पृष्ठ","ページ","Беттер"],
  ["Отмена","Cancel","Cancelar","Annuler","Abbrechen","Cancelar","取消","إلغاء","रद्द करें","キャンセル","Болдырмау"],
  ["Разделить","Split","Dividir","Diviser","Teilen","Dividir","拆分","تقسيم","विभाजित करें","分割","Бөлу"],
+ ["Обрезка PDF","Crop PDF","Recortar PDF","Rogner le PDF","PDF zuschneiden","Cortar PDF","裁剪 PDF","اقتصاص PDF","PDF क्रॉप करें","PDFをトリミング","PDF қию"],
+ ["PDF в Markdown","PDF to Markdown","PDF a Markdown","PDF en Markdown","PDF zu Markdown","PDF para Markdown","PDF 转 Markdown","PDF إلى Markdown","PDF से Markdown","PDFをMarkdownに","PDF-ті Markdown-ға"],
+ ["PDF в Excel","PDF to Excel","PDF a Excel","PDF vers Excel","PDF zu Excel","PDF para Excel","PDF 转 Excel","PDF إلى Excel","PDF से Excel","PDFをExcelに","PDF-ті Excel-ге"],
+ ["Сравнить два PDF","Compare two PDFs","Comparar dos PDF","Comparer deux PDF","Zwei PDFs vergleichen","Comparar dois PDFs","比较两个 PDF","مقارنة ملفي PDF","दो PDF की तुलना करें","2つのPDFを比較","Екі PDF салыстыру"],
+ ["Скрыть данные в PDF","Redact PDF","Ocultar datos en PDF","Masquer des données dans le PDF","Daten im PDF schwärzen","Ocultar dados no PDF","隐藏 PDF 数据","إخفاء البيانات في PDF","PDF में डेटा छिपाएँ","PDFの情報を墨消し","PDF-тегі деректерді жасыру"],
+ ["Заполнение PDF-форм","Fill PDF forms","Rellenar formularios PDF","Remplir des formulaires PDF","PDF-Formulare ausfüllen","Preencher formulários PDF","填写 PDF 表单","تعبئة نماذج PDF","PDF फ़ॉर्म भरें","PDFフォームに入力","PDF пішіндерін толтыру"],
+ ["Таблицы не обнаружены","No tables detected","No se detectaron tablas","Aucun tableau détecté","Keine Tabellen erkannt","Nenhuma tabela detectada","未检测到表格","لم يتم العثور على جداول","कोई तालिका नहीं मिली","表が検出されませんでした","Кестелер табылмады"],
+ ["Скрыть данные в PDF","Redact PDF","Ocultar datos en PDF","Masquer des données dans le PDF","Daten im PDF schwärzen","Ocultar dados no PDF","隐藏 PDF 数据","إخفاء البيانات في PDF","PDF में डेटा छिपाएँ","PDFの情報を墨消し","PDF-тегі деректерді жасыру"],
+ ["Заполнение PDF-форм","Fill PDF forms","Rellenar formularios PDF","Remplir des formulaires PDF","PDF-Formulare ausfüllen","Preencher formulários PDF","填写 PDF 表单","تعبئة نماذج PDF","PDF फ़ॉर्म भरें","PDFフォームに入力","PDF пішіндерін толтыру"],
+ ["Заполните интерактивные поля AcroForm в PDF-документе.","Fill interactive AcroForm fields in a PDF document.","Rellena los campos interactivos AcroForm de un PDF.","Remplissez les champs AcroForm interactifs d’un PDF.","Füllen Sie interaktive AcroForm-Felder in einem PDF aus.","Preencha campos AcroForm interativos em um PDF.","填写 PDF 文档中的交互式 AcroForm 字段。","املأ حقول AcroForm التفاعلية في مستند PDF.","PDF दस्तावेज़ में इंटरैक्टिव AcroForm फ़ील्ड भरें।","PDF文書のインタラクティブなAcroFormフィールドに入力します。","PDF құжатындағы интерактивті AcroForm өрістерін толтырыңыз."],
+ ["Сравните текст двух PDF и посмотрите добавленные и удалённые фрагменты.","Compare the text of two PDFs and view added and removed passages.","Compara el texto de dos PDF y consulta los fragmentos añadidos y eliminados.","Comparez le texte de deux PDF et visualisez les passages ajoutés et supprimés.","Vergleichen Sie den Text zweier PDFs und sehen Sie hinzugefügte und entfernte Passagen.","Compare o texto de dois PDFs e veja os trechos adicionados e removidos.","比较两个 PDF 的文本并查看新增和删除的片段。","قارن نص ملفي PDF واعرض المقاطع المضافة والمحذوفة.","दो PDF के पाठ की तुलना करें और जोड़े या हटाए गए अंश देखें।","2つのPDFのテキストを比較し、追加・削除された箇所を表示します。","Екі PDF мәтінін салыстырып, қосылған және жойылған үзінділерді көрсетіңіз."],
+ ["Выберите второй PDF-файл","Select the second PDF file","Selecciona el segundo archivo PDF","Sélectionnez le deuxième fichier PDF","Wählen Sie die zweite PDF-Datei aus","Selecione o segundo arquivo PDF","选择第二个 PDF 文件","حدد ملف PDF الثاني","दूसरी PDF फ़ाइल चुनें","2つ目のPDFファイルを選択","Екінші PDF файлын таңдаңыз"],
+ ["Сравнить","Compare","Comparar","Comparer","Vergleichen","Comparar","比较","مقارنة","तुलना करें","比較","Салыстыру"],
+ ["Предыдущая","Previous","Anterior","Précédent","Zurück","Anterior","上一页","السابق","पिछला","前へ","Алдыңғы"],
+ ["Следующая","Next","Siguiente","Suivant","Weiter","Próxima","下一页","التالي","अगला","次へ","Келесі"],
+ ["Отменить область","Undo area","Deshacer área","Annuler la zone","Bereich rückgängig","Desfazer área","撤销区域","التراجع عن المنطقة","क्षेत्र पूर्ववत करें","領域を元に戻す","Аймақты болдырмау"],
+ ["Сохранить PDF","Save PDF","Guardar PDF","Enregistrer le PDF","PDF speichern","Salvar PDF","保存 PDF","حفظ PDF","PDF सहेजें","PDFを保存","PDF сақтау"],
+ ["Уберите поля сверху, снизу, слева и справа на всех страницах.","Crop the top, bottom, left and right margins on every page.","Recorta los márgenes superior, inferior, izquierdo y derecho de todas las páginas.","Rognez les marges supérieure, inférieure, gauche et droite de chaque page.","Schneiden Sie die oberen, unteren, linken und rechten Ränder jeder Seite zu.","Corte as margens superior, inferior, esquerda e direita de todas as páginas.","裁剪每页的上、下、左、右边距。","اقتص الهوامش العلوية والسفلية واليسرى واليمنى في كل صفحة.","हर पृष्ठ के ऊपर, नीचे, बाएँ और दाएँ मार्जिन काटें।","各ページの上下左右の余白をトリミングします。","Әр беттің жоғарғы, төменгі, сол және оң жиектерін қиыңыз."],
+ ["Извлеките текстовый слой PDF и сохраните его в формате Markdown.","Extract the PDF text layer and save it as Markdown.","Extrae la capa de texto del PDF y guárdala como Markdown.","Extrayez le texte du PDF et enregistrez-le au format Markdown.","Extrahieren Sie die PDF-Textebene und speichern Sie sie als Markdown.","Extraia a camada de texto do PDF e salve como Markdown.","提取 PDF 文本层并保存为 Markdown。","استخرج طبقة النص من PDF واحفظها بتنسيق Markdown.","PDF टेक्स्ट लेयर निकालें और Markdown के रूप में सहेजें।","PDFのテキストレイヤーを抽出してMarkdownとして保存します。","PDF мәтін қабатын шығарып, Markdown ретінде сақтаңыз."],
+ ["Попробуйте извлечь табличные данные из PDF в книгу Excel.","Try extracting tabular data from a PDF into an Excel workbook.","Intenta extraer datos tabulares de un PDF a un libro de Excel.","Essayez d’extraire les données tabulaires d’un PDF vers un classeur Excel.","Versuchen Sie, Tabellendaten aus einer PDF-Datei in eine Excel-Arbeitsmappe zu extrahieren.","Tente extrair dados tabulares de um PDF para uma pasta de trabalho do Excel.","尝试将 PDF 中的表格数据提取到 Excel 工作簿。","حاول استخراج البيانات الجدولية من PDF إلى مصنف Excel.","PDF से सारणीबद्ध डेटा Excel कार्यपुस्तिका में निकालने का प्रयास करें।","PDFから表データをExcelブックに抽出します。","PDF-тен кесте деректерін Excel кітабына шығаруға тырысыңыз."],
+ ["Выделите области для закрытия чёрными прямоугольниками.","Select areas to cover with black rectangles.","Selecciona las áreas que deseas cubrir con rectángulos negros.","Sélectionnez les zones à recouvrir de rectangles noirs.","Wählen Sie Bereiche aus, die mit schwarzen Rechtecken abgedeckt werden sollen.","Selecione áreas para cobrir com retângulos pretos.","选择要用黑色矩形遮盖的区域。","حدد المناطق التي تريد تغطيتها بمستطيلات سوداء.","काले आयतों से ढकने के लिए क्षेत्र चुनें।","黒い長方形で覆う領域を選択します。","Қара тіктөртбұрышпен жабылатын аймақтарды таңдаңыз."],
+ ["Сверху (мм)","Top (mm)","Arriba (mm)","Haut (mm)","Oben (mm)","Superior (mm)","上方（毫米）","أعلى (مم)","ऊपर (मिमी)","上（mm）","Жоғары (мм)"],
+ ["Снизу (мм)","Bottom (mm)","Abajo (mm)","Bas (mm)","Unten (mm)","Inferior (mm)","下方（毫米）","أسفل (مم)","नीचे (मिमी)","下（mm）","Төмен (мм)"],
+ ["Слева (мм)","Left (mm)","Izquierda (mm)","Gauche (mm)","Links (mm)","Esquerda (mm)","左侧（毫米）","يسار (مم)","बाएँ (मिमी)","左（mm）","Сол (мм)"],
+ ["Справа (мм)","Right (mm)","Derecha (mm)","Droite (mm)","Rechts (mm)","Direita (mm)","右侧（毫米）","يمين (مم)","दाएँ (मिमी)","右（mm）","Оң (мм)"],
  ["Тема","Theme","Tema","Thème","Design","Tema","主题","المظهر","थीम","テーマ","Тақырып"]
  ];
  const langs = ["ru","en","es","fr","de","pt","zh","ar","hi","ja","kk"];
