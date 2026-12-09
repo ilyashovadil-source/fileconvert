@@ -13,6 +13,7 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font:15px/1.
 main{max-width:860px;margin:0 auto;padding:28px 24px 64px}
 a{color:var(--ac);text-decoration:none;font-weight:600}a:hover{text-decoration:underline}
 main>p:first-child{margin:0 0 28px}
+.tool-links{display:flex;flex-wrap:wrap;gap:8px;margin:-14px 0 26px}.tool-links a{font-size:13px;padding:6px 10px;border:1px solid var(--bd);border-radius:9px;background:var(--card);font-weight:600}.tool-links a:hover{border-color:var(--ac);text-decoration:none}
 main>p:first-child a{display:inline-flex;align-items:center;gap:9px;color:var(--tx);font-size:14px;font-weight:700}
 main>p:first-child a:before{content:"⇄";display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#4f46e5,#8b5cf6);color:#fff;font-size:20px}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.12;letter-spacing:-.045em;font-weight:750;margin:0 0 10px}
@@ -41,6 +42,16 @@ progress::-webkit-progress-bar{background:var(--bd);border-radius:99px}progress:
 <body>
 <main>
 <p><a href="./">FileConvert</a></p>
+<nav aria-label="Инструменты PDF" class="tool-links">
+ <a href="obrezat-pdf.html">Обрезка PDF</a>
+ <a href="pdf-v-markdown.html">PDF в Markdown</a>
+ <a href="pdf-v-excel.html">PDF в Excel</a>
+ <a href="sravnit-pdf.html">Сравнить PDF</a>
+ <a href="skryt-dannye-pdf.html">Скрыть данные</a>
+ <a href="zapolnit-pdf-formu.html">Заполнить PDF-форму</a>
+ <a href="zashchitit-pdf-parolem.html">Защитить PDF</a>
+ <a href="snyat-parol-pdf.html">Снять пароль</a>
+</nav>
 <nav aria-label="Другие инструменты PDF" class="pdf-tools-nav">
  <a href="obrezat-pdf.html">Обрезка PDF</a>
  <a href="pdf-v-markdown.html">PDF в Markdown</a>
