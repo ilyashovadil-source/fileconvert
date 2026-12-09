@@ -1182,7 +1182,7 @@ $('#securityGo').onclick=async()=>{
   mod.FS.writeFile('/fileconvert-input.pdf',input);
   $('#securityStatus').textContent=protect?'Устанавливаю AES-256 шифрование…':'Проверяю пароль и снимаю шифрование…';
   const args=protect?['--encrypt',userPw,ownerPw,'256','--','/fileconvert-input.pdf','/fileconvert-output.pdf']:['--password='+userPw,'--decrypt','/fileconvert-input.pdf','/fileconvert-output.pdf'];
-  const code=mod.callMain(args);if(code!==0&&code!==3)throw new Error('Неверный пароль или не удалось обработать PDF.');
+  mod.callMain(args);
   const out=mod.FS.readFile('/fileconvert-output.pdf');if(!out||!out.length)throw new Error('QPDF не создал выходной файл.');
   const base=f.name.replace(/\.pdf$/i,'');save(pdfBlob(out),base+(protect?'-protected':'-unlocked')+'.pdf');
   $('#securityStatus').textContent=protect?'Готово: PDF защищён паролем AES-256.':'Готово: пароль снят, PDF сохранён.';
