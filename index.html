@@ -199,7 +199,7 @@ body:is([data-mode=split],[data-mode=delpages],[data-mode=rotate],[data-mode=pag
 <div class="dd"><button class="nb ddb">Конвертировать<s></s></button>
 <div class="menu">
 <div><h4>В PDF</h4><button data-mode="heic2jpg">HEIC в JPG</button><button data-mode="jpg2pdf">JPG в PDF</button><button data-mode="html2pdf">HTML в PDF</button><button data-mode="txt2pdf">TXT в PDF</button></div>
-<div><h4>Из PDF</h4><button data-mode="pdf2jpg">PDF в JPG</button><button data-mode="pdf2png">PDF в PNG</button><button data-mode="pdf2docx">PDF в Word</button><button data-mode="pdf2md">PDF в Markdown</button><button data-mode="pdf2xlsx">PDF в Excel</button></div>
+<div><h4>Из PDF</h4><button data-mode="pdf2jpg">PDF в JPG</button><button data-mode="pdf2png">PDF в PNG</button><button data-mode="pdf2docx">PDF в Word</button><button data-mode="pdf2md">PDF в Markdown</button><button data-mode="pdf2xlsx">PDF в Excel</button><button data-mode="protectpdf">Защитить PDF паролем</button><button data-mode="unlockpdf">Снять пароль PDF</button></div>
 <div><h4>Документы</h4><button data-mode="docx2txt">Word в TXT</button><button data-mode="docx2html">Word в HTML</button><button data-mode="xlsx2csv">Excel в CSV</button><button data-mode="csv2xlsx">CSV в Excel</button></div>
 </div></div>
 <div class="dd"><button class="nb ddb">Редактировать<s></s></button>
@@ -360,6 +360,21 @@ body:is([data-mode=split],[data-mode=delpages],[data-mode=rotate],[data-mode=pag
   <section id="adv_fillform" class="hide"><p class="hint">Поддерживаются текстовые поля, флажки, списки и переключатели AcroForm. Если PDF не содержит интерактивных полей, заполнить его таким способом нельзя.</p><div id="formFields" class="adv-fields"></div></section>
  </div>
  <div class="convert-foot"><span class="convert-count" id="advHint"></span><div class="act"><button class="btn" id="advCancel">Закрыть</button><button class="btn pr" id="advApply">Сохранить PDF</button></div></div>
+</dialog>
+<dialog id="securityDlg" aria-labelledby="securityTitle">
+ <div class="convert-head"><div><h3 id="securityTitle">Защита PDF паролем</h3><p id="securityName"></p></div><button class="btn sm" id="securityClose" aria-label="Закрыть">✕</button></div>
+ <div class="convert-files">
+  <section id="securityProtect"><p class="hint">Задайте пароль для открытия PDF. Отдельный пароль владельца нужен для изменения ограничений документа. Используется шифрование AES-256.</p>
+   <label>Пароль для открытия<input id="securityUserPw" type="password" autocomplete="new-password" placeholder="Введите пароль"></label>
+   <label>Пароль владельца<input id="securityOwnerPw" type="password" autocomplete="new-password" placeholder="Другой, более надёжный пароль"></label>
+   <label>Повторите пароль владельца<input id="securityOwnerPw2" type="password" autocomplete="new-password" placeholder="Повторите пароль"></label>
+  </section>
+  <section id="securityUnlock" class="hide"><p class="hint">Введите пароль, которым защищён PDF. Файл будет расшифрован в браузере; пароль не отправляется на сервер.</p>
+   <label>Пароль PDF<input id="securityUnlockPw" type="password" autocomplete="current-password" placeholder="Введите существующий пароль"></label>
+  </section>
+  <p class="fm" id="securityStatus" role="status" aria-live="polite"></p>
+ </div>
+ <div class="convert-foot"><span class="convert-count">Обработка выполняется на этом устройстве.</span><div class="act"><button class="btn" id="securityCancel">Отмена</button><button class="btn pr" id="securityGo">Продолжить</button></div></div>
 </dialog>
 <div id="toasts"></div>
 
@@ -746,6 +761,7 @@ function addFiles(list){
  else if(cur==='delpages'&&added[0]&&added[0].kind==='pdf')openPages(added[0]);
  else if(EDIT_MODES.includes(cur)&&added[0]&&added[0].kind==='pdf')openTool(added[0],cur);
  else if(ADV_MODES.includes(cur)&&added[0]&&added[0].kind==='pdf')openAdvanced(added[0],cur);
+ else if(SECURITY_MODES.includes(cur)&&added[0]&&added[0].kind==='pdf')openSecurity(added[0],cur);
  else if(added.length&&cur!=='merge')openConvertDialog()}
 function removeF(id){const f=files.find(x=>x.id===id);if(!f)return;resetCombined();freeRes(f);f.url&&URL.revokeObjectURL(f.url);files=files.filter(x=>x!==f);render()}
 const ICON={img:'🖼️',pdf:'📕',docx:'📘',xlsx:'📗',csv:'📗',txt:'📝',html:'🌐',pptx:'📙',video:'🎬'};
@@ -1127,6 +1143,53 @@ const MODES={
  watermark:{t:'Водяной знак PDF',s:'Нанесите текстовый водяной знак на все страницы PDF.',ext:['pdf'],one:1,btn:'Выбрать PDF файл'}};
 const EDIT_MODES=['rotate','crop','pagenum','watermark'];
 const ADV_MODES=['compare','redact','fillform'];
+const SECURITY_MODES=['protectpdf','unlockpdf'];
+let securityFile=null,qpdfPromise=null;
+function openSecurity(f,mode){
+ securityFile=f;const protect=mode==='protectpdf';
+ $('#securityTitle').textContent=protect?'Защитить PDF паролем':'Снять пароль PDF';
+ $('#securityName').textContent=f.name+' · '+fmt(f.size);
+ $('#securityProtect').classList.toggle('hide',!protect);
+ $('#securityUnlock').classList.toggle('hide',protect);
+ $('#securityStatus').textContent='';
+ ['securityUserPw','securityOwnerPw','securityOwnerPw2','securityUnlockPw'].forEach(id=>$('#'+id).value='');
+ $('#securityGo').textContent=protect?'Зашифровать PDF':'Снять пароль';
+ if($('#securityDlg').showModal)$('#securityDlg').showModal();else $('#securityDlg').setAttribute('open','');
+}
+async function loadQpdf(){
+ if(!qpdfPromise)qpdfPromise=import('https://cdn.jsdelivr.net/npm/@jspawn/qpdf-wasm@0.0.2/qpdf.mjs')
+  .then(m=>m.default({locateFile:p=>'https://cdn.jsdelivr.net/npm/@jspawn/qpdf-wasm@0.0.2/'+p,noInitialRun:true,print:()=>{},printErr:()=>{}}))
+  .catch(e=>{qpdfPromise=null;throw e});
+ return qpdfPromise;
+}
+$('#securityClose').onclick=$('#securityCancel').onclick=()=>$('#securityDlg').close();
+$('#securityGo').onclick=async()=>{
+ const f=securityFile;if(!f)return;const protect=cur==='protectpdf',go=$('#securityGo');
+ let userPw='',ownerPw='';
+ if(protect){
+  userPw=$('#securityUserPw').value;ownerPw=$('#securityOwnerPw').value;
+  if(!userPw||!ownerPw)return $('#securityStatus').textContent='Введите оба пароля.';
+  if(ownerPw.length<8)return $('#securityStatus').textContent='Пароль владельца должен содержать не менее 8 символов.';
+  if(userPw===ownerPw)return $('#securityStatus').textContent='Пароль владельца должен отличаться от пароля открытия.';
+  if(ownerPw!==$('#securityOwnerPw2').value)return $('#securityStatus').textContent='Пароли владельца не совпадают.';
+ }else{userPw=$('#securityUnlockPw').value;if(!userPw)return $('#securityStatus').textContent='Введите пароль PDF.'}
+ if(f.size>80*1024*1024)return $('#securityStatus').textContent='Для этой операции ограничение — 80 МБ: WebAssembly требует дополнительную память.';
+ go.disabled=true;$('#securityStatus').textContent='Загружаю модуль QPDF WebAssembly…';let mod=null;
+ try{
+  mod=await loadQpdf();const input=new Uint8Array(await f.file.arrayBuffer());
+  mod.FS.writeFile('/fileconvert-input.pdf',input);
+  $('#securityStatus').textContent=protect?'Устанавливаю AES-256 шифрование…':'Проверяю пароль и снимаю шифрование…';
+  const args=protect?['--encrypt',userPw,ownerPw,'256','--','/fileconvert-input.pdf','/fileconvert-output.pdf']:['--password='+userPw,'--decrypt','/fileconvert-input.pdf','/fileconvert-output.pdf'];
+  const code=mod.callMain(args);if(code!==0&&code!==3)throw new Error('Неверный пароль или не удалось обработать PDF.');
+  const out=mod.FS.readFile('/fileconvert-output.pdf');if(!out||!out.length)throw new Error('QPDF не создал выходной файл.');
+  const base=f.name.replace(/\.pdf$/i,'');save(pdfBlob(out),base+(protect?'-protected':'-unlocked')+'.pdf');
+  $('#securityStatus').textContent=protect?'Готово: PDF защищён паролем AES-256.':'Готово: пароль снят, PDF сохранён.';
+  toast(protect?'PDF защищён паролем AES-256.':'Защита паролем снята.','o');
+ }catch(e){
+  console.error('QPDF',e);const msg=String(e&&e.message||e);
+  $('#securityStatus').textContent=/password|invalid|incorrect|user password|owner password/i.test(msg)?'Не удалось открыть PDF: проверьте пароль.':msg.includes('fetch')||msg.includes('NetworkError')?'Не удалось загрузить модуль QPDF. Проверьте подключение к интернету и попробуйте снова.':'Ошибка обработки PDF. Возможно, файл повреждён или формат шифрования не поддерживается.';
+ }finally{if(mod)for(const path of ['/fileconvert-input.pdf','/fileconvert-output.pdf'])try{mod.FS.unlink(path)}catch(e){}go.disabled=false}
+};
 let cur='convert';
 const closeDD=()=>document.querySelectorAll('.dd').forEach(x=>x.classList.remove('open'));
 function setMode(m){
@@ -1137,8 +1200,8 @@ function setMode(m){
  const mn=$('#modeNote');mn.innerHTML=d.note||'';mn.classList.toggle('hide',!d.note);
  document.body.dataset.mode=m;if(!window.FC_MODE)document.title=(m==='convert'?'FileConvert — Конвертер файлов онлайн':d.t+' — FileConvert');
  document.querySelectorAll('header [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
- $('.dd').classList.toggle('on',!['convert','merge','split','video2audio','delpages','compress',...EDIT_MODES,...ADV_MODES].includes(m));
- document.querySelectorAll('.dd')[1].classList.toggle('on',EDIT_MODES.includes(m)||ADV_MODES.includes(m));
+ $('.dd').classList.toggle('on',!['convert','merge','split','video2audio','delpages','compress',...EDIT_MODES,...ADV_MODES,...SECURITY_MODES].includes(m));
+ document.querySelectorAll('.dd')[1].classList.toggle('on',EDIT_MODES.includes(m)||ADV_MODES.includes(m)||SECURITY_MODES.includes(m));
  $('#mergePdf').classList.toggle('pr',m==='merge');
  closeDD();
  if(!window.FC_MODE){try{history.replaceState(null,'','#'+(m==='convert'?'':m))}catch(e){}}
@@ -1276,6 +1339,30 @@ setMode(window.FC_MODE||requestedMode||location.hash.slice(1));
  ["Снизу (мм)","Bottom (mm)","Abajo (mm)","Bas (mm)","Unten (mm)","Inferior (mm)","下方（毫米）","أسفل (مم)","नीचे (मिमी)","下（mm）","Төмен (мм)"],
  ["Слева (мм)","Left (mm)","Izquierda (mm)","Gauche (mm)","Links (mm)","Esquerda (mm)","左侧（毫米）","يسار (مم)","बाएँ (मिमी)","左（mm）","Сол (мм)"],
  ["Справа (мм)","Right (mm)","Derecha (mm)","Droite (mm)","Rechts (mm)","Direita (mm)","右侧（毫米）","يمين (مم)","दाएँ (मिमी)","右（mm）","Оң (мм)"],
+ ["Защитить PDF паролем","Protect PDF with password","Proteger PDF con contraseña","Protéger le PDF par mot de passe","PDF mit Passwort schützen","Proteger PDF com senha","使用密码保护 PDF","حماية PDF بكلمة مرور","पासवर्ड से PDF सुरक्षित करें","PDFをパスワードで保護","PDF файлын құпиясөзбен қорғау"],
+ ["Снять пароль PDF","Unlock PDF","Quitar contraseña del PDF","Déverrouiller le PDF","PDF entsperren","Desbloquear PDF","解除 PDF 密码","إزالة كلمة مرور PDF","PDF का पासवर्ड हटाएँ","PDFのパスワードを解除","PDF құпиясөзін алып тастау"],
+ ["Задайте пароль для открытия PDF. Отдельный пароль владельца нужен для изменения ограничений документа. Используется шифрование AES-256.","Set a password to open the PDF. A separate owner password is used to change document permissions. AES-256 encryption is used.","Establece una contraseña para abrir el PDF. Se usa una contraseña de propietario independiente para cambiar los permisos. Se utiliza cifrado AES-256.","Définissez un mot de passe pour ouvrir le PDF. Un mot de passe propriétaire distinct sert à modifier les autorisations. Le chiffrement AES-256 est utilisé.","Legen Sie ein Passwort zum Öffnen der PDF-Datei fest. Ein separates Besitzerpasswort dient zum Ändern der Dokumentberechtigungen. Es wird AES-256-Verschlüsselung verwendet.","Defina uma senha para abrir o PDF. Uma senha de proprietário separada é usada para alterar as permissões. É usada criptografia AES-256.","设置打开 PDF 的密码。单独的所有者密码用于更改文档权限。使用 AES-256 加密。","عيّن كلمة مرور لفتح PDF. تُستخدم كلمة مرور مالك منفصلة لتغيير أذونات المستند. يتم استخدام تشفير AES-256.","PDF खोलने के लिए पासवर्ड सेट करें। दस्तावेज़ अनुमतियाँ बदलने के लिए अलग स्वामी पासवर्ड उपयोग किया जाता है। AES-256 एन्क्रिप्शन का उपयोग होता है।","PDFを開くためのパスワードを設定します。文書の権限変更には別の所有者パスワードを使用します。AES-256暗号化を使用します。","PDF ашу үшін құпиясөз орнатыңыз. Құжат рұқсаттарын өзгерту үшін бөлек иесінің құпиясөзі қолданылады. AES-256 шифрлауы пайдаланылады。"],
+ ["Пароль для открытия","Open password","Contraseña de apertura","Mot de passe d’ouverture","Passwort zum Öffnen","Senha de abertura","打开密码","كلمة مرور الفتح","खोलने का पासवर्ड","開くためのパスワード","Ашу құпиясөзі"],
+ ["Пароль владельца","Owner password","Contraseña del propietario","Mot de passe propriétaire","Besitzerpasswort","Senha do proprietário","所有者密码","كلمة مرور المالك","स्वामी पासवर्ड","所有者パスワード","Иесінің құпиясөзі"],
+ ["Повторите пароль владельца","Confirm owner password","Confirma la contraseña del propietario","Confirmez le mot de passe propriétaire","Besitzerpasswort wiederholen","Confirme a senha do proprietário","确认所有者密码","أكد كلمة مرور المالك","स्वामी पासवर्ड की पुष्टि करें","所有者パスワードを再入力","Иесінің құпиясөзін қайталаңыз"],
+ ["Введите пароль","Enter password","Introduce la contraseña","Saisissez le mot de passe","Passwort eingeben","Digite a senha","输入密码","أدخل كلمة المرور","पासवर्ड दर्ज करें","パスワードを入力","Құпиясөзді енгізіңіз"],
+ ["Другой, более надёжный пароль","A different, stronger password","Una contraseña diferente y más segura","Un mot de passe différent et plus sûr","Ein anderes, sichereres Passwort","Uma senha diferente e mais forte","另一个更强的密码","كلمة مرور أخرى أقوى","एक अलग, अधिक मज़बूत पासवर्ड","別の強力なパスワード","Басқа, күштірек құпиясөз"],
+ ["Повторите пароль","Repeat password","Repite la contraseña","Répétez le mot de passe","Passwort wiederholen","Repita a senha","再次输入密码","أعد إدخال كلمة المرور","पासवर्ड दोहराएँ","パスワードを再入力","Құпиясөзді қайталаңыз"],
+ ["Введите существующий пароль","Enter the existing password","Introduce la contraseña actual","Saisissez le mot de passe actuel","Vorhandenes Passwort eingeben","Digite a senha atual","输入现有密码","أدخل كلمة المرور الحالية","मौजूदा पासवर्ड दर्ज करें","現在のパスワードを入力","Ағымдағы құпиясөзді енгізіңіз"],
+ ["Введите пароль PDF","Enter the PDF password","Introduce la contraseña del PDF","Saisissez le mot de passe du PDF","PDF-Passwort eingeben","Digite a senha do PDF","输入 PDF 密码","أدخل كلمة مرور PDF","PDF पासवर्ड दर्ज करें","PDFのパスワードを入力","PDF құпиясөзін енгізіңіз"],
+ ["Продолжить","Continue","Continuar","Continuer","Weiter","Continuar","继续","متابعة","जारी रखें","続行","Жалғастыру"],
+ ["Обработка выполняется на этом устройстве.","Processing takes place on this device.","El procesamiento se realiza en este dispositivo.","Le traitement est effectué sur cet appareil.","Die Verarbeitung erfolgt auf diesem Gerät.","O processamento ocorre neste dispositivo.","处理在此设备上进行。","تتم المعالجة على هذا الجهاز.","प्रसंस्करण इसी डिवाइस पर होता है।","処理はこのデバイス上で行われます。","Өңдеу осы құрылғыда орындалады。"],
+ ["Введите оба пароля.","Enter both passwords.","Introduce ambas contraseñas.","Saisissez les deux mots de passe.","Geben Sie beide Passwörter ein.","Digite as duas senhas.","请输入两个密码。","أدخل كلمتي المرور.","दोनों पासवर्ड दर्ज करें。","両方のパスワードを入力してください。","Екі құпиясөзді де енгізіңіз."],
+ ["Пароль владельца должен содержать не менее 8 символов.","The owner password must be at least 8 characters.","La contraseña del propietario debe tener al menos 8 caracteres.","Le mot de passe propriétaire doit comporter au moins 8 caractères.","Das Besitzerpasswort muss mindestens 8 Zeichen lang sein.","A senha do proprietário deve ter pelo menos 8 caracteres.","所有者密码至少需要 8 个字符。","يجب ألا تقل كلمة مرور المالك عن 8 أحرف.","स्वामी पासवर्ड कम से कम 8 अक्षरों का होना चाहिए।","所有者パスワードは8文字以上にしてください。","Иесінің құпиясөзі кемінде 8 таңбадан тұруы керек."],
+ ["Пароль владельца должен отличаться от пароля открытия.","The owner password must differ from the open password.","La contraseña del propietario debe ser distinta de la contraseña de apertura.","Le mot de passe propriétaire doit être différent du mot de passe d’ouverture.","Das Besitzerpasswort muss sich vom Öffnungspasswort unterscheiden.","A senha do proprietário deve ser diferente da senha de abertura.","所有者密码必须与打开密码不同。","يجب أن تختلف كلمة مرور المالك عن كلمة مرور الفتح.","स्वामी पासवर्ड खोलने वाले पासवर्ड से अलग होना चाहिए।","所有者パスワードは開くためのパスワードと異なる必要があります。","Иесінің құпиясөзі ашу құпиясөзінен өзгеше болуы керек."],
+ ["Пароли владельца не совпадают.","Owner passwords do not match.","Las contraseñas del propietario no coinciden.","Les mots de passe propriétaire ne correspondent pas.","Die Besitzerpasswörter stimmen nicht überein.","As senhas do proprietário não coincidem.","所有者密码不匹配。","كلمتا مرور المالك غير متطابقتين.","स्वामी पासवर्ड मेल नहीं खाते।","所有者パスワードが一致しません。","Иесінің құпиясөздері сәйкес келмейді."],
+ ["Введите пароль PDF.","Enter the PDF password.","Introduce la contraseña del PDF.","Saisissez le mot de passe du PDF.","Geben Sie das PDF-Passwort ein.","Digite a senha do PDF.","请输入 PDF 密码。","أدخل كلمة مرور PDF.","PDF पासवर्ड दर्ज करें।","PDFのパスワードを入力してください。","PDF құпиясөзін енгізіңіз."],
+ ["Для этой операции ограничение — 80 МБ: WebAssembly требует дополнительную память.","This operation is limited to 80 MB because WebAssembly needs additional memory.","Esta operación está limitada a 80 MB porque WebAssembly necesita memoria adicional.","Cette opération est limitée à 80 Mo, car WebAssembly nécessite de la mémoire supplémentaire.","Dieser Vorgang ist auf 80 MB begrenzt, da WebAssembly zusätzlichen Speicher benötigt.","Esta operação é limitada a 80 MB porque o WebAssembly precisa de memória adicional.","此操作限制为 80 MB，因为 WebAssembly 需要额外内存。","هذه العملية محدودة بـ80 ميغابايت لأن WebAssembly يحتاج إلى ذاكرة إضافية.","यह कार्रवाई 80 MB तक सीमित है क्योंकि WebAssembly को अतिरिक्त मेमोरी चाहिए।","WebAssemblyには追加メモリが必要なため、この操作は80 MBに制限されています。","Бұл әрекет 80 МБ-пен шектелген, себебі WebAssembly қосымша жадты қажет етеді."],
+ ["Загружаю модуль QPDF WebAssembly…","Loading QPDF WebAssembly module…","Cargando el módulo QPDF WebAssembly…","Chargement du module QPDF WebAssembly…","QPDF-WebAssembly-Modul wird geladen…","Carregando o módulo QPDF WebAssembly…","正在加载 QPDF WebAssembly 模块…","جارٍ تحميل وحدة QPDF WebAssembly…","QPDF WebAssembly मॉड्यूल लोड हो रहा है…","QPDF WebAssemblyモジュールを読み込んでいます…","QPDF WebAssembly модулі жүктелуде…"],
+ ["Устанавливаю AES-256 шифрование…","Applying AES-256 encryption…","Aplicando cifrado AES-256…","Application du chiffrement AES-256…","AES-256-Verschlüsselung wird angewendet…","Aplicando criptografia AES-256…","正在应用 AES-256 加密…","جارٍ تطبيق تشفير AES-256…","AES-256 एन्क्रिप्शन लागू किया जा रहा है…","AES-256暗号化を適用しています…","AES-256 шифрлауы орнатылуда…"],
+ ["Проверяю пароль и снимаю шифрование…","Checking password and decrypting…","Verificando la contraseña y descifrando…","Vérification du mot de passe et déchiffrement…","Passwort wird geprüft und entschlüsselt…","Verificando a senha e descriptografando…","正在验证密码并解密…","جارٍ التحقق من كلمة المرور وفك التشفير…","पासवर्ड जाँचा जा रहा है और डिक्रिप्ट किया जा रहा है…","パスワードを確認して復号しています…","Құпиясөз тексеріліп, шифр шешілуде…"],
+ ["Готово: PDF защищён паролем AES-256.","Done: PDF protected with AES-256 password encryption.","Listo: PDF protegido con cifrado AES-256.","Terminé : PDF protégé par chiffrement AES-256.","Fertig: PDF mit AES-256-Passwortverschlüsselung geschützt.","Concluído: PDF protegido com criptografia AES-256.","完成：PDF 已使用 AES-256 密码加密。","اكتمل: تمت حماية PDF بتشفير AES-256.","हो गया: PDF AES-256 पासवर्ड एन्क्रिप्शन से सुरक्षित है।","完了：PDFはAES-256パスワード暗号化で保護されました。","Дайын: PDF AES-256 құпиясөзімен қорғалды."],
+ ["Готово: пароль снят, PDF сохранён.","Done: password removed and PDF saved.","Listo: contraseña eliminada y PDF guardado.","Terminé : mot de passe supprimé et PDF enregistré.","Fertig: Passwort entfernt und PDF gespeichert.","Concluído: senha removida e PDF salvo.","完成：已移除密码并保存 PDF。","اكتمل: تمت إزالة كلمة المرور وحفظ PDF.","हो गया: पासवर्ड हटाया गया और PDF सहेजा गया।","完了：パスワードを解除し、PDFを保存しました。","Дайын: құпиясөз алынып, PDF сақталды."],
  ["Тема","Theme","Tema","Thème","Design","Tema","主题","المظهر","थीम","テーマ","Тақырып"]
  ];
  const langs = ["ru","en","es","fr","de","pt","zh","ar","hi","ja","kk"];
