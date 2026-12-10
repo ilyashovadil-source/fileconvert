@@ -226,6 +226,7 @@ footer{padding:34px 0}
 }
 @media(prefers-reduced-motion:reduce){.drop:hover,.btn:hover{transform:none}}
 </style>
+<link rel="stylesheet" href="assets/fc-ui.css">
 </head>
 <body>
 <div class="wrap">
@@ -417,6 +418,11 @@ footer{padding:34px 0}
  </div>
  <div class="convert-foot"><span class="convert-count">Обработка выполняется на этом устройстве.</span><div class="act"><button class="btn" id="securityCancel">Отмена</button><button class="btn pr" id="securityGo">Продолжить</button></div></div>
 </dialog>
+<section class="fc-tools" id="tools" aria-labelledby="fcTt">
+<div class="fc-tools-head"><h2 id="fcTt">Все инструменты</h2><input id="fcSearch" class="fc-search" type="search" placeholder="Поиск инструментов…" aria-label="Поиск инструментов…" autocomplete="off"></div>
+<div id="fcTools"></div>
+</section>
+<footer class="fc-foot"><span><b>FileConvert</b> · <span>Файлы обрабатываются на вашем устройстве, в браузере.</span></span><a href="privacy.html">Политика конфиденциальности</a></footer>
 <div id="toasts"></div>
 
 <script>
@@ -1406,14 +1412,59 @@ setMode(window.FC_MODE||requestedMode||location.hash.slice(1));
  ["Проверяю пароль и снимаю шифрование…","Checking password and decrypting…","Verificando la contraseña y descifrando…","Vérification du mot de passe et déchiffrement…","Passwort wird geprüft und entschlüsselt…","Verificando a senha e descriptografando…","正在验证密码并解密…","جارٍ التحقق من كلمة المرور وفك التشفير…","पासवर्ड जाँचा जा रहा है और डिक्रिप्ट किया जा रहा है…","パスワードを確認して復号しています…","Құпиясөз тексеріліп, шифр шешілуде…"],
  ["Готово: PDF защищён паролем AES-256.","Done: PDF protected with AES-256 password encryption.","Listo: PDF protegido con cifrado AES-256.","Terminé : PDF protégé par chiffrement AES-256.","Fertig: PDF mit AES-256-Passwortverschlüsselung geschützt.","Concluído: PDF protegido com criptografia AES-256.","完成：PDF 已使用 AES-256 密码加密。","اكتمل: تمت حماية PDF بتشفير AES-256.","हो गया: PDF AES-256 पासवर्ड एन्क्रिप्शन से सुरक्षित है।","完了：PDFはAES-256パスワード暗号化で保護されました。","Дайын: PDF AES-256 құпиясөзімен қорғалды."],
  ["Готово: пароль снят, PDF сохранён.","Done: password removed and PDF saved.","Listo: contraseña eliminada y PDF guardado.","Terminé : mot de passe supprimé et PDF enregistré.","Fertig: Passwort entfernt und PDF gespeichert.","Concluído: senha removida e PDF salvo.","完成：已移除密码并保存 PDF。","اكتمل: تمت إزالة كلمة المرور وحفظ PDF.","हो गया: पासवर्ड हटाया गया और PDF सहेजा गया।","完了：パスワードを解除し、PDFを保存しました。","Дайын: құпиясөз алынып, PDF сақталды."],
- ["Тема","Theme","Tema","Thème","Design","Tema","主题","المظهر","थीम","テーマ","Тақырып"]
- ];
+ ["Тема","Theme","Tema","Thème","Design","Tema","主题","المظهر","थीम","テーマ","Тақырып"],
+  ["Все инструменты", "All tools", "Todas las herramientas", "Tous les outils", "Alle Tools", "Todas as ferramentas", "所有工具", "جميع الأدوات", "सभी टूल", "すべてのツール", "Барлық құралдар"],
+  ["Поиск инструментов…", "Search tools…", "Buscar herramientas…", "Rechercher un outil…", "Tools suchen…", "Pesquisar ferramentas…", "搜索工具…", "ابحث عن أداة…", "टूल खोजें…", "ツールを検索…", "Құрал іздеу…"],
+  ["Ничего не найдено", "Nothing found", "No se encontró nada", "Aucun résultat", "Nichts gefunden", "Nada encontrado", "未找到结果", "لم يتم العثور على شيء", "कुछ नहीं मिला", "見つかりませんでした", "Ештеңе табылмады"],
+  ["Редактировать PDF", "Edit PDF", "Editar PDF", "Modifier un PDF", "PDF bearbeiten", "Editar PDF", "编辑 PDF", "تحرير PDF", "PDF संपादित करें", "PDFを編集", "PDF өңдеу"],
+  ["Аудио и видео", "Audio and video", "Audio y vídeo", "Audio et vidéo", "Audio und Video", "Áudio e vídeo", "音频和视频", "الصوت والفيديو", "ऑडियो और वीडियो", "音声と動画", "Аудио және бейне"],
+  ["Политика конфиденциальности", "Privacy policy", "Política de privacidad", "Politique de confidentialité", "Datenschutzerklärung", "Política de privacidade", "隐私政策", "سياسة الخصوصية", "गोपनीयता नीति", "プライバシーポリシー", "Құпиялылық саясаты"],
+  ["Файлы обрабатываются на вашем устройстве, в браузере.", "Files are processed on your device, in the browser.", "Los archivos se procesan en tu dispositivo, en el navegador.", "Les fichiers sont traités sur votre appareil, dans le navigateur.", "Dateien werden auf Ihrem Gerät im Browser verarbeitet.", "Os arquivos são processados no seu dispositivo, no navegador.", "文件在您的设备上通过浏览器处理。", "تتم معالجة الملفات على جهازك داخل المتصفح.", "फ़ाइलें आपके डिवाइस पर, ब्राउज़र में प्रोसेस होती हैं।", "ファイルはお使いの端末のブラウザ内で処理されます。", "Файлдар құрылғыңызда, браузерде өңделеді."],
+  ["HEIC в JPG", "HEIC to JPG", "HEIC a JPG", "HEIC en JPG", "HEIC in JPG", "HEIC para JPG", "HEIC转JPG", "HEIC إلى JPG", "HEIC से JPG", "HEIC → JPG", "HEIC → JPG"],
+  ["JPG в PDF", "JPG to PDF", "JPG a PDF", "JPG en PDF", "JPG in PDF", "JPG para PDF", "JPG转PDF", "JPG إلى PDF", "JPG से PDF", "JPG → PDF", "JPG → PDF"],
+  ["HTML в PDF", "HTML to PDF", "HTML a PDF", "HTML en PDF", "HTML in PDF", "HTML para PDF", "HTML转PDF", "HTML إلى PDF", "HTML से PDF", "HTML → PDF", "HTML → PDF"],
+  ["TXT в PDF", "TXT to PDF", "TXT a PDF", "TXT en PDF", "TXT in PDF", "TXT para PDF", "TXT转PDF", "TXT إلى PDF", "TXT से PDF", "TXT → PDF", "TXT → PDF"],
+  ["PDF в JPG", "PDF to JPG", "PDF a JPG", "PDF en JPG", "PDF in JPG", "PDF para JPG", "PDF转JPG", "PDF إلى JPG", "PDF से JPG", "PDF → JPG", "PDF → JPG"],
+  ["PDF в PNG", "PDF to PNG", "PDF a PNG", "PDF en PNG", "PDF in PNG", "PDF para PNG", "PDF转PNG", "PDF إلى PNG", "PDF से PNG", "PDF → PNG", "PDF → PNG"],
+  ["Word в TXT", "Word to TXT", "Word a TXT", "Word en TXT", "Word in TXT", "Word para TXT", "Word转TXT", "Word إلى TXT", "Word से TXT", "Word → TXT", "Word → TXT"],
+  ["Word в HTML", "Word to HTML", "Word a HTML", "Word en HTML", "Word in HTML", "Word para HTML", "Word转HTML", "Word إلى HTML", "Word से HTML", "Word → HTML", "Word → HTML"],
+  ["Excel в CSV", "Excel to CSV", "Excel a CSV", "Excel en CSV", "Excel in CSV", "Excel para CSV", "Excel转CSV", "Excel إلى CSV", "Excel से CSV", "Excel → CSV", "Excel → CSV"],
+  ["CSV в Excel", "CSV to Excel", "CSV a Excel", "CSV en Excel", "CSV in Excel", "CSV para Excel", "CSV转Excel", "CSV إلى Excel", "CSV से Excel", "CSV → Excel", "CSV → Excel"],
+  ["PDF в Word", "PDF to Word", "PDF a Word", "PDF en Word", "PDF in Word", "PDF para Word", "PDF转Word", "PDF إلى Word", "PDF से Word", "PDF → Word", "PDF → Word"],
+  ["Защитить PDF паролем", "Protect PDF with a password", "Proteger PDF con contraseña", "Protéger un PDF par mot de passe", "PDF mit Passwort schützen", "Proteger PDF com senha", "用密码保护 PDF", "حماية PDF بكلمة مرور", "पासवर्ड से PDF सुरक्षित करें", "PDFをパスワードで保護", "PDF-ті құпиясөзбен қорғау"],
+  ["Удалить страницы PDF", "Delete PDF pages", "Eliminar páginas de PDF", "Supprimer des pages PDF", "PDF-Seiten löschen", "Excluir páginas do PDF", "删除 PDF 页面", "حذف صفحات PDF", "PDF पेज हटाएँ", "PDFのページを削除", "PDF беттерін жою"],
+  ["Повернуть PDF", "Rotate PDF", "Girar PDF", "Faire pivoter un PDF", "PDF drehen", "Girar PDF", "旋转 PDF", "تدوير PDF", "PDF घुमाएँ", "PDFを回転", "PDF бұру"],
+  ["Номера страниц PDF", "PDF page numbers", "Números de página en PDF", "Numéros de page PDF", "PDF-Seitenzahlen", "Números de página do PDF", "PDF 页码", "أرقام صفحات PDF", "PDF पेज नंबर", "PDFのページ番号", "PDF бет нөмірлері"],
+  ["Водяной знак PDF", "PDF watermark", "Marca de agua en PDF", "Filigrane PDF", "PDF-Wasserzeichen", "Marca d'água em PDF", "PDF 水印", "علامة مائية لـ PDF", "PDF वॉटरमार्क", "PDFの透かし", "PDF су таңбасы"],
+  ["Водяной знак", "Watermark", "Marca de agua", "Filigrane", "Wasserzeichen", "Marca d'água", "水印", "علامة مائية", "वॉटरमार्क", "透かし", "Су таңбасы"],
+  ["Редактировать", "Edit", "Editar", "Modifier", "Bearbeiten", "Editar", "编辑", "تحرير", "संपादित करें", "編集", "Өңдеу"],
+  ["Конвертируйте фотографии с iPhone из HEIC/HEIF в JPG прямо в браузере.", "Convert iPhone photos from HEIC/HEIF to JPG right in your browser.", "Convierte fotos de iPhone de HEIC/HEIF a JPG directamente en el navegador.", "Convertissez les photos iPhone de HEIC/HEIF en JPG directement dans le navigateur.", "Wandeln Sie iPhone-Fotos direkt im Browser von HEIC/HEIF in JPG um.", "Converta fotos do iPhone de HEIC/HEIF para JPG direto no navegador.", "直接在浏览器中将 iPhone 照片从 HEIC/HEIF 转换为 JPG。", "حوّل صور آيفون من HEIC/HEIF إلى JPG مباشرة في المتصفح.", "iPhone की फ़ोटो को ब्राउज़र में ही HEIC/HEIF से JPG में बदलें।", "iPhoneの写真をブラウザ上でHEIC/HEIFからJPGに変換します。", "iPhone фотоларын HEIC/HEIF форматынан JPG-ге браузерде тікелей түрлендіріңіз."],
+  ["Соедините несколько PDF в один файл. Порядок меняйте стрелками ◀ ▶.", "Combine several PDFs into one file. Change the order with the ◀ ▶ arrows.", "Une varios PDF en un solo archivo. Cambia el orden con las flechas ◀ ▶.", "Fusionnez plusieurs PDF en un seul fichier. Changez l'ordre avec les flèches ◀ ▶.", "Fügen Sie mehrere PDFs zu einer Datei zusammen. Die Reihenfolge ändern Sie mit den Pfeilen ◀ ▶.", "Una vários PDFs em um só arquivo. Mude a ordem com as setas ◀ ▶.", "将多个 PDF 合并为一个文件。用 ◀ ▶ 箭头调整顺序。", "ادمج عدة ملفات PDF في ملف واحد. غيّر الترتيب بالأسهم ◀ ▶.", "कई PDF को एक फ़ाइल में जोड़ें। क्रम ◀ ▶ तीरों से बदलें।", "複数のPDFを1つにまとめます。◀ ▶ で順序を変更できます。", "Бірнеше PDF-ті бір файлға біріктіріңіз. Ретін ◀ ▶ көрсеткілерімен өзгертіңіз."],
+  ["Разбейте PDF на отдельные страницы или извлеките нужные диапазоны.", "Split a PDF into single pages or extract the ranges you need.", "Divide un PDF en páginas sueltas o extrae los rangos que necesites.", "Divisez un PDF en pages séparées ou extrayez les plages voulues.", "Teilen Sie ein PDF in Einzelseiten auf oder extrahieren Sie gewünschte Bereiche.", "Divida um PDF em páginas separadas ou extraia os intervalos desejados.", "将 PDF 拆分为单页,或提取所需页码范围。", "قسّم ملف PDF إلى صفحات منفصلة أو استخرج النطاقات المطلوبة.", "PDF को अलग-अलग पेजों में बाँटें या ज़रूरी पेज-सीमा निकालें।", "PDFを1ページずつに分割、または必要な範囲を抽出します。", "PDF-ті жеке беттерге бөліңіз немесе қажетті аралықтарды алыңыз."],
+  ["Преобразуйте изображения в один PDF-документ.", "Turn images into a single PDF document.", "Convierte imágenes en un único documento PDF.", "Transformez des images en un seul document PDF.", "Wandeln Sie Bilder in ein einziges PDF-Dokument um.", "Transforme imagens em um único documento PDF.", "将图片转换为单个 PDF 文档。", "حوّل الصور إلى مستند PDF واحد.", "छवियों को एक PDF दस्तावेज़ में बदलें।", "画像を1つのPDFにまとめます。", "Суреттерді бір PDF құжатына түрлендіріңіз."],
+  ["Преобразуйте текстовое содержимое HTML в PDF-документ.", "Convert the text content of HTML into a PDF document.", "Convierte el contenido de texto de HTML en un documento PDF.", "Convertissez le contenu texte du HTML en document PDF.", "Wandeln Sie den Textinhalt von HTML in ein PDF-Dokument um.", "Converta o conteúdo de texto do HTML em um documento PDF.", "将 HTML 的文本内容转换为 PDF 文档。", "حوّل المحتوى النصي لملف HTML إلى مستند PDF.", "HTML की टेक्स्ट सामग्री को PDF दस्तावेज़ में बदलें।", "HTMLのテキスト内容をPDFに変換します。", "HTML мәтінін PDF құжатына түрлендіріңіз."],
+  ["Превратите текстовый файл в PDF.", "Turn a text file into a PDF.", "Convierte un archivo de texto en PDF.", "Transformez un fichier texte en PDF.", "Wandeln Sie eine Textdatei in ein PDF um.", "Transforme um arquivo de texto em PDF.", "将文本文件转换为 PDF。", "حوّل ملفًا نصيًا إلى PDF.", "टेक्स्ट फ़ाइल को PDF में बदलें।", "テキストファイルをPDFに変換します。", "Мәтіндік файлды PDF-ке түрлендіріңіз."],
+  ["Каждая страница PDF станет изображением JPG.", "Each PDF page becomes a JPG image.", "Cada página del PDF se convertirá en una imagen JPG.", "Chaque page du PDF devient une image JPG.", "Jede PDF-Seite wird zu einem JPG-Bild.", "Cada página do PDF vira uma imagem JPG.", "PDF 的每一页都会变成一张 JPG 图片。", "ستتحول كل صفحة من PDF إلى صورة JPG.", "PDF का हर पेज JPG छवि बन जाएगा।", "PDFの各ページがJPG画像になります。", "PDF-тің әр беті JPG суретіне айналады."],
+  ["Каждая страница PDF станет изображением PNG.", "Each PDF page becomes a PNG image.", "Cada página del PDF se convertirá en una imagen PNG.", "Chaque page du PDF devient une image PNG.", "Jede PDF-Seite wird zu einem PNG-Bild.", "Cada página do PDF vira uma imagem PNG.", "PDF 的每一页都会变成一张 PNG 图片。", "ستتحول كل صفحة من PDF إلى صورة PNG.", "PDF का हर पेज PNG छवि बन जाएगा।", "PDFの各ページがPNG画像になります。", "PDF-тің әр беті PNG суретіне айналады."],
+  ["Извлеките текст из документа Word.", "Extract the text from a Word document.", "Extrae el texto de un documento de Word.", "Extrayez le texte d'un document Word.", "Extrahieren Sie den Text aus einem Word-Dokument.", "Extraia o texto de um documento do Word.", "从 Word 文档中提取文本。", "استخرج النص من مستند Word.", "Word दस्तावेज़ से टेक्स्ट निकालें।", "Word文書からテキストを抽出します。", "Word құжатынан мәтінді алыңыз."],
+  ["Преобразуйте документ Word в веб-страницу.", "Convert a Word document into a web page.", "Convierte un documento de Word en una página web.", "Convertissez un document Word en page web.", "Wandeln Sie ein Word-Dokument in eine Webseite um.", "Converta um documento do Word em página da web.", "将 Word 文档转换为网页。", "حوّل مستند Word إلى صفحة ويب.", "Word दस्तावेज़ को वेब पेज में बदलें।", "Word文書をWebページに変換します。", "Word құжатын веб-бетке түрлендіріңіз."],
+  ["Каждый лист таблицы станет отдельным CSV.", "Each sheet of the workbook becomes a separate CSV.", "Cada hoja del libro se convertirá en un CSV independiente.", "Chaque feuille du classeur devient un CSV distinct.", "Jedes Tabellenblatt wird zu einer eigenen CSV-Datei.", "Cada planilha vira um CSV separado.", "工作簿的每个工作表都会成为单独的 CSV。", "ستتحول كل ورقة في الجدول إلى ملف CSV منفصل.", "तालिका की हर शीट अलग CSV बन जाएगी।", "各シートが個別のCSVになります。", "Кестенің әр парағы жеке CSV болады."],
+  ["Преобразуйте CSV в таблицу XLSX.", "Convert CSV into an XLSX spreadsheet.", "Convierte CSV en una hoja de cálculo XLSX.", "Convertissez un CSV en feuille de calcul XLSX.", "Wandeln Sie CSV in eine XLSX-Tabelle um.", "Converta CSV em uma planilha XLSX.", "将 CSV 转换为 XLSX 表格。", "حوّل CSV إلى جدول XLSX.", "CSV को XLSX स्प्रेडशीट में बदलें।", "CSVをXLSXの表に変換します。", "CSV-ді XLSX кестесіне түрлендіріңіз."],
+  ["Снимите пароль с PDF, если знаете действующий пароль для открытия.", "Remove the password from a PDF if you know the current open password.", "Quita la contraseña de un PDF si conoces la contraseña de apertura actual.", "Supprimez le mot de passe d'un PDF si vous connaissez le mot de passe d'ouverture actuel.", "Entfernen Sie das Passwort eines PDFs, wenn Sie das aktuelle Öffnungspasswort kennen.", "Remova a senha de um PDF se você souber a senha de abertura atual.", "如果您知道当前的打开密码,可以移除 PDF 的密码。", "أزل كلمة المرور من PDF إذا كنت تعرف كلمة مرور الفتح الحالية.", "यदि आप वर्तमान खोलने का पासवर्ड जानते हैं तो PDF से पासवर्ड हटाएँ।", "現在の開くためのパスワードがわかる場合、PDFのパスワードを解除します。", "Ашуға арналған ағымдағы құпиясөзді білсеңіз, PDF-тен құпиясөзді алып тастаңыз."],
+  ["Превратите PDF в документ Word. Сканы и фото страниц распознаются автоматически.", "Turn a PDF into a Word document. Scans and page photos are recognized automatically.", "Convierte un PDF en un documento de Word. Los escaneos y fotos de páginas se reconocen automáticamente.", "Transformez un PDF en document Word. Les scans et photos de pages sont reconnus automatiquement.", "Wandeln Sie ein PDF in ein Word-Dokument um. Scans und Seitenfotos werden automatisch erkannt.", "Transforme um PDF em documento do Word. Digitalizações e fotos de páginas são reconhecidas automaticamente.", "将 PDF 转换为 Word 文档。扫描件和页面照片会自动识别。", "حوّل PDF إلى مستند Word. يتم التعرف على المسح الضوئي وصور الصفحات تلقائيًا.", "PDF को Word दस्तावेज़ में बदलें। स्कैन और पेज की फ़ोटो अपने आप पहचानी जाती हैं।", "PDFをWord文書に変換します。スキャンやページ写真は自動で認識されます。", "PDF-ті Word құжатына түрлендіріңіз. Сканерленген беттер мен суреттер автоматты түрде танылады."],
+  ["Достаньте звук из видео и сохраните его в MP3 или WAV.", "Extract the audio from a video and save it as MP3 or WAV.", "Extrae el audio de un vídeo y guárdalo como MP3 o WAV.", "Extrayez la piste audio d'une vidéo et enregistrez-la en MP3 ou WAV.", "Extrahieren Sie den Ton aus einem Video und speichern Sie ihn als MP3 oder WAV.", "Extraia o áudio de um vídeo e salve em MP3 ou WAV.", "从视频中提取音频并保存为 MP3 或 WAV。", "استخرج الصوت من الفيديو واحفظه بصيغة MP3 أو WAV.", "वीडियो से ऑडियो निकालें और MP3 या WAV में सहेजें।", "動画から音声を取り出し、MP3またはWAVで保存します。", "Бейнеден дыбысты бөліп алып, MP3 немесе WAV ретінде сақтаңыз."],
+  ["Отметьте ненужные страницы и сохраните PDF без них.", "Mark the pages you don't need and save the PDF without them.", "Marca las páginas que no necesitas y guarda el PDF sin ellas.", "Marquez les pages inutiles et enregistrez le PDF sans elles.", "Markieren Sie nicht benötigte Seiten und speichern Sie das PDF ohne sie.", "Marque as páginas desnecessárias e salve o PDF sem elas.", "标记不需要的页面,然后保存不含这些页面的 PDF。", "حدّد الصفحات غير المطلوبة واحفظ PDF بدونها.", "अनचाहे पेज चुनें और उनके बिना PDF सहेजें।", "不要なページを選んで、それらを除いたPDFを保存します。", "Қажет емес беттерді белгілеп, PDF-ті сол беттерсіз сақтаңыз."],
+  ["Поверните все или выбранные страницы PDF на 90°, 180° или 270°.", "Rotate all or selected PDF pages by 90°, 180° or 270°.", "Gira todas las páginas del PDF o solo las seleccionadas 90°, 180° o 270°.", "Faites pivoter toutes les pages du PDF ou celles choisies de 90°, 180° ou 270°.", "Drehen Sie alle oder ausgewählte PDF-Seiten um 90°, 180° oder 270°.", "Gire todas as páginas do PDF ou apenas as selecionadas em 90°, 180° ou 270°.", "将全部或选定的 PDF 页面旋转 90°、180° 或 270°。", "دوّر كل صفحات PDF أو المحددة منها بزاوية 90° أو 180° أو 270°.", "सभी या चुने हुए PDF पेजों को 90°, 180° या 270° घुमाएँ।", "PDFの全ページまたは選択したページを90°、180°、270°回転します。", "PDF-тің барлық немесе таңдалған беттерін 90°, 180° не 270° бұрыңыз."],
+  ["Добавьте нумерацию на страницы: выберите позицию, формат и размер.", "Add page numbers: choose the position, format and size.", "Añade numeración a las páginas: elige posición, formato y tamaño.", "Ajoutez une numérotation : choisissez la position, le format et la taille.", "Fügen Sie Seitenzahlen hinzu: Position, Format und Größe wählbar.", "Adicione numeração às páginas: escolha posição, formato e tamanho.", "添加页码:选择位置、格式和大小。", "أضف ترقيم الصفحات: اختر الموضع والتنسيق والحجم.", "पेज नंबर जोड़ें: स्थान, प्रारूप और आकार चुनें।", "ページ番号を追加します。位置・形式・サイズを選べます。", "Беттерге нөмір қойыңыз: орнын, пішімін және өлшемін таңдаңыз."],
+  ["Нанесите текстовый водяной знак на все страницы PDF.", "Apply a text watermark to all PDF pages.", "Aplica una marca de agua de texto a todas las páginas del PDF.", "Appliquez un filigrane texte sur toutes les pages du PDF.", "Bringen Sie ein Text-Wasserzeichen auf allen PDF-Seiten an.", "Aplique uma marca d'água de texto em todas as páginas do PDF.", "为 PDF 的所有页面添加文字水印。", "أضف علامة مائية نصية إلى جميع صفحات PDF.", "PDF के सभी पेजों पर टेक्स्ट वॉटरमार्क लगाएँ।", "PDFの全ページにテキストの透かしを入れます。", "PDF-тің барлық беттеріне мәтіндік су таңбасын қойыңыз."]
+];
  const langs = ["ru","en","es","fr","de","pt","zh","ar","hi","ja","kk"];
  const dictionaries = Object.create(null);
  for (let i=0;i<langs.length;i++) {
    const dict = dictionaries[langs[i]] = Object.create(null);
    // Accept source phrases from every supported language, not only Russian.
    for (const row of rows) {
+     if (!Array.isArray(row)) continue;
      for (const phrase of row) dict[phrase] = row[i];
    }
  }
@@ -1424,13 +1475,13 @@ setMode(window.FC_MODE||requestedMode||location.hash.slice(1));
  const originalText = new WeakMap(), renderedText = new WeakMap();
  const originalAttrs = new WeakMap(), renderedAttrs = new WeakMap();
  function detect(){
-   const candidates = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "ru"];
+   const candidates = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
    for (const raw of candidates) {
      const key = String(raw).toLowerCase();
      const normalized = aliases[key] || key.split("-")[0];
      if (supported.has(normalized)) return normalized;
    }
-   return "ru";
+   return "en";
  }
  function translateTextNode(node){
    if(!node || !node.parentElement || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|CODE|PRE)$/i.test(node.parentElement.tagName)) return;
@@ -1521,5 +1572,6 @@ setMode(window.FC_MODE||requestedMode||location.hash.slice(1));
 })();
 
 </script>
+<script src="assets/fc-ui.js"></script>
 </body>
 </html>
