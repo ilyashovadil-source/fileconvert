@@ -30,6 +30,17 @@ function space(){
     s+='<circle r="'+p[1]+'" fill="'+p[2]+'"><animateMotion dur="'+p[3]+'s" begin="-'+(i*3.7)+'s" repeatCount="indefinite" path="M'+rx+',0A'+rx+','+ry+' 0 1 1 '+(-rx)+',0A'+rx+','+ry+' 0 1 1 '+rx+',0Z"/></circle>'});
   s+='</svg>';
   hero.insertAdjacentHTML('afterbegin','<div class="fc-bh" aria-hidden="true"><div class="bh-glow"></div><div class="bh-tilt"><div class="bh-disc"></div></div><div class="bh-lens"></div><div class="bh-core"></div></div><div class="fc-astro" aria-hidden="true">'+ASTRO+'</div>'+s);
+  /* Keep a compact donation action beside the file picker. The original
+     donation amount controls and status remain in the support section. */
+  var drop=$('#drop'),pick=$('#pick'),donate=$('#fcDonate');
+  if(drop&&pick&&donate&&!drop.contains(donate)){
+    var actions=document.createElement('div');
+    actions.className='fc-upload-actions';
+    drop.insertBefore(actions,pick);
+    actions.appendChild(pick);
+    actions.appendChild(donate);
+    donate.classList.add('fc-donate-compact');
+  }
   var svg=hero.querySelector('.fc-sun'),mq=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false},vis=true;
   function sync(){try{(mq.matches||!vis||document.hidden)?svg.pauseAnimations():svg.unpauseAnimations()}catch(e){}}
   if(mq.addEventListener)mq.addEventListener('change',sync);
