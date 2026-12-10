@@ -1246,7 +1246,7 @@ function setMode(m){
  $('#mergePdf').classList.toggle('pr',m==='merge');
  closeDD();
  if(!window.FC_MODE){try{history.replaceState(null,'','#'+(m==='convert'?'':m))}catch(e){}}
- render()}
+ render();if(window.FC_I18N)window.FC_I18N.refresh()}
 $('header').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.mode)return setMode(b.dataset.mode);
@@ -1516,7 +1516,7 @@ setMode(window.FC_MODE||requestedMode||location.hash.slice(1));
  if(typeof originalSetMode==="function"){
    window.setMode=function(mode){originalSetMode(mode);translateTree(document.body);updateTitle()};
  }
- window.FC_I18N={applyLanguage,detect,getLanguage:()=>current};
+ window.FC_I18N={applyLanguage,detect,getLanguage:()=>current,refresh:()=>{translateTree(document.body);updateTitle()}};
 
 })();
 
