@@ -91,15 +91,3 @@ header{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .fc-foot a{color:var(--ac)}
 @media(max-width:760px){.fc-support,.fc-two{grid-template-columns:1fr}.fc-tools h2,.fc-sec h2{font-size:24px}.fc-grid{grid-template-columns:1fr}.fc-support{padding:22px}}
 @media(prefers-reduced-motion:reduce){.fc-card{animation:none;opacity:1}.fc-sun .core,.bh-disc,.bh-lens,.fc-astro g{animation:none!important}.fc-chip:hover{transform:none}}
-
-
-/* Compact support button aligned with the file picker */
-.fc-upload-actions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
-.fc-upload-actions #pick{margin:0}
-.fc-upload-actions #fcDonate{width:auto;min-width:0;padding:11px 16px;font-size:14px;border-radius:13px;white-space:nowrap}
-.fc-upload-actions #fcDonate:disabled{opacity:.78;cursor:not-allowed;transform:none;box-shadow:none}
-@media(max-width:520px){
- .fc-upload-actions{gap:9px}
- .fc-upload-actions #pick{padding:13px 18px;font-size:15px}
- .fc-upload-actions #fcDonate{padding:10px 12px;font-size:13px}
-}
