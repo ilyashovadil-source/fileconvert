@@ -1412,7 +1412,10 @@ setMode(window.FC_MODE||requestedMode||location.hash.slice(1));
  const dictionaries = Object.create(null);
  for (let i=0;i<langs.length;i++) {
    const dict = dictionaries[langs[i]] = Object.create(null);
-   for (const row of rows) dict[row[0]] = row[i];
+   // Accept source phrases from every supported language, not only Russian.
+   for (const row of rows) {
+     for (const phrase of row) dict[phrase] = row[i];
+   }
  }
  const supported = new Set(langs);
  const aliases = {"zh-cn":"zh","zh-tw":"zh","pt-br":"pt","pt-pt":"pt","kk-kz":"kk","ru-ru":"ru","en-us":"en","en-gb":"en","es-es":"es","fr-fr":"fr","de-de":"de","ar-sa":"ar","hi-in":"hi","ja-jp":"ja"};
