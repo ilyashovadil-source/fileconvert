@@ -126,6 +126,13 @@ function mini(){
   ['click','keydown','dragover','drop'].forEach(function(e){box.addEventListener(e,function(ev){ev.stopPropagation()})});
   d.appendChild(box);i18n();
 }
-function init(){[catalog,space,support,mini,feedback].forEach(function(f){try{f()}catch(e){if(window.console)console.error(e)}})}
+function mail(){
+  var m=CFG.contactEmail,ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m||'');
+  ['fcMail','fcMailNote','fcFootMail'].forEach(function(id){var e=document.getElementById(id);if(e)e.hidden=!ok});
+  if(!ok)return;
+  var b=document.getElementById('fcMail');if(b)b.href='mailto:'+m+'?subject='+encodeURIComponent('FileConvert');
+  ['fcMailAddr','fcFootMail'].forEach(function(id){var a=document.getElementById(id);if(a){a.href='mailto:'+m;a.textContent=m}});
+}
+function init(){[catalog,space,support,mini,feedback,mail].forEach(function(f){try{f()}catch(e){if(window.console)console.error(e)}})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

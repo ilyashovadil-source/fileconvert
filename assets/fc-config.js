@@ -5,6 +5,8 @@ window.FC_CONFIG = {
      e.g. "https://www.paypal.com/donate/?hosted_button_id=XXXX" or a link with {amount}
      placeholder if the provider supports it. */
   donateUrl: "",
+  /* Public feedback e-mail (shown in the feedback block and footer). Leave "" to hide it. */
+  contactEmail: "fileconvertpdf@gmail.com",
   /* GitHub repository used for "report a bug" / "suggest a tool" (opens a prefilled Issue). */
   githubRepo: "ilyashovadil-source/fileconvert"
 };
