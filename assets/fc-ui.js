@@ -103,14 +103,6 @@ function support(){
   pick(5);
 }
 
-/* ---------- feedback: prefilled GitHub Issues ---------- */
-function feedback(){
-  var repo=CFG.githubRepo||'ilyashovadil-source/fileconvert';
-  [['fcBug','[Bug] ','What went wrong? Which file type and steps?\n\n'],['fcIdea','[Tool request] ','Which conversion or tool would you like to see?\n\n'],['fcFeed','[Feedback] ','Your feedback:\n\n']].forEach(function(r){
-    var a=document.getElementById(r[0]);if(!a)return;
-    function build(){a.href='https://github.com/'+repo+'/issues/new?title='+encodeURIComponent(r[1])+'&body='+encodeURIComponent(r[2]+'---\nPage: '+location.href.split('#')[0]+'\nTool: '+(document.body.dataset.mode||'')+'\nLanguage: '+document.documentElement.lang)}
-    build();a.addEventListener('click',build)});
-}
 /* ---------- compact donate next to the file picker ---------- */
 function mini(){
   var d=$('#drop');if(!d)return;
@@ -126,13 +118,19 @@ function mini(){
   ['click','keydown','dragover','drop'].forEach(function(e){box.addEventListener(e,function(ev){ev.stopPropagation()})});
   d.appendChild(box);i18n();
 }
+
+/* ---------- feedback by e-mail (no third-party accounts needed) ---------- */
 function mail(){
   var m=CFG.contactEmail,ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m||'');
-  ['fcMail','fcMailNote','fcFootMail'].forEach(function(id){var e=document.getElementById(id);if(e)e.hidden=!ok});
+  var box=document.getElementById('fcFeedback');if(box)box.hidden=!ok;
+  var f=document.getElementById('fcFootMail');if(f)f.hidden=!ok;
   if(!ok)return;
-  var b=document.getElementById('fcMail');if(b)b.href='mailto:'+m+'?subject='+encodeURIComponent('FileConvert');
-  ['fcMailAddr','fcFootMail'].forEach(function(id){var a=document.getElementById(id);if(a){a.href='mailto:'+m;a.textContent=m}});
+  [['fcBug','[Bug] FileConvert','What went wrong? Which file type and steps?\n\n'],['fcIdea','[Tool request] FileConvert','Which conversion or tool would you like to see?\n\n'],['fcFeed','[Feedback] FileConvert','Your feedback:\n\n']].forEach(function(r){
+    var a=document.getElementById(r[0]);if(!a)return;
+    function build(){a.href='mailto:'+m+'?subject='+encodeURIComponent(r[1])+'&body='+encodeURIComponent(r[2]+'---\nPage: '+location.href.split('#')[0]+'\nTool: '+(document.body.dataset.mode||'')+'\nLanguage: '+document.documentElement.lang)}
+    build();a.addEventListener('click',build)});
+  ['fcMailAddr','fcFootMail'].forEach(function(id){var e=document.getElementById(id);if(e){e.href='mailto:'+m;e.textContent=m}});
 }
-function init(){[catalog,space,support,mini,feedback,mail].forEach(function(f){try{f()}catch(e){if(window.console)console.error(e)}})}
+function init(){[catalog,space,support,mini,mail].forEach(function(f){try{f()}catch(e){if(window.console)console.error(e)}})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
