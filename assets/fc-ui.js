@@ -111,6 +111,21 @@ function feedback(){
     function build(){a.href='https://github.com/'+repo+'/issues/new?title='+encodeURIComponent(r[1])+'&body='+encodeURIComponent(r[2]+'---\nPage: '+location.href.split('#')[0]+'\nTool: '+(document.body.dataset.mode||'')+'\nLanguage: '+document.documentElement.lang)}
     build();a.addEventListener('click',build)});
 }
-function init(){[catalog,space,support,feedback].forEach(function(f){try{f()}catch(e){if(window.console)console.error(e)}})}
+/* ---------- compact donate next to the file picker ---------- */
+function mini(){
+  var d=$('#drop');if(!d)return;
+  var url=/^https:\/\//.test(CFG.donateUrl||'')?CFG.donateUrl:'';
+  var box=document.createElement('div');box.className='fc-mini';
+  var t=document.createElement('b');t.textContent='Поддержать проект';box.appendChild(t);
+  var row=document.createElement('div');row.className='row';
+  [2,5,10,20].forEach(function(a){var b=document.createElement('button');b.type='button';b.textContent='$'+a;b.disabled=!url;
+    b.addEventListener('click',function(){if(url)window.open(url.replace('{amount}',String(a)),'_blank','noopener,noreferrer')});row.appendChild(b)});
+  box.appendChild(row);
+  if(!url){var n=document.createElement('small');n.textContent='Способы оплаты скоро появятся';box.appendChild(n)}
+  var a=document.createElement('a');a.href='#support';a.textContent='Другая сумма';box.appendChild(a);
+  ['click','keydown','dragover','drop'].forEach(function(e){box.addEventListener(e,function(ev){ev.stopPropagation()})});
+  d.appendChild(box);i18n();
+}
+function init(){[catalog,space,support,mini,feedback].forEach(function(f){try{f()}catch(e){if(window.console)console.error(e)}})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

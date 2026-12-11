@@ -4,7 +4,7 @@ body{background:radial-gradient(900px 420px at 50% -80px,rgba(124,58,237,.14),tr
 :root[data-theme=dark] body{background:radial-gradient(900px 420px at 50% -80px,rgba(129,140,248,.18),transparent 70%),var(--bg)}
 header{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 /* ---- space hero (dark panel in both themes) ---- */
-.hero.fc-space{position:relative;overflow:hidden;text-align:center;border-radius:24px;margin:0 0 18px;padding:26px 24px 30px;min-height:300px;border:1px solid rgba(255,255,255,.08);box-shadow:0 18px 44px rgba(10,14,36,.32);
+.hero.fc-space{position:relative;overflow:hidden;text-align:center;border-radius:24px;max-width:none;width:100%;margin:0 auto 20px;padding:26px 24px 30px;min-height:300px;border:1px solid rgba(255,255,255,.08);box-shadow:0 18px 44px rgba(10,14,36,.32);
  background:radial-gradient(1px 1px at 8% 18%,#fff,transparent),radial-gradient(1px 1px at 22% 72%,#cfd8ff,transparent),radial-gradient(1.5px 1.5px at 35% 30%,#fff,transparent),radial-gradient(1px 1px at 47% 85%,#fff,transparent),radial-gradient(1px 1px at 63% 14%,#e8e1ff,transparent),radial-gradient(1.5px 1.5px at 74% 62%,#fff,transparent),radial-gradient(1px 1px at 86% 28%,#cfd8ff,transparent),radial-gradient(1px 1px at 93% 80%,#fff,transparent),radial-gradient(circle at 50% -10%,#241a66 0,#0b1030 55%,#05070f 100%)}
 .fc-space>*:not(.fc-bh):not(.fc-astro){position:relative;z-index:1}
 .fc-space h1{background:linear-gradient(135deg,#fff 30%,#c4b5fd);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -91,3 +91,17 @@ header{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .fc-foot a{color:var(--ac)}
 @media(max-width:760px){.fc-support,.fc-two{grid-template-columns:1fr}.fc-tools h2,.fc-sec h2{font-size:24px}.fc-grid{grid-template-columns:1fr}.fc-support{padding:22px}}
 @media(prefers-reduced-motion:reduce){.fc-card{animation:none;opacity:1}.fc-sun .core,.bh-disc,.bh-lens,.fc-astro g{animation:none!important}.fc-chip:hover{transform:none}}
+
+/* ---- centered space panel + compact donate next to the file picker ---- */
+.fc-space h1,.fc-space p{margin-left:auto;margin-right:auto;text-align:center}
+.fc-space #hs{max-width:620px}
+.drop{position:relative}
+.fc-mini{position:absolute;top:50%;inset-inline-end:22px;transform:translateY(-50%);width:176px;padding:12px;border:1px solid var(--bd);border-radius:14px;background:var(--card);text-align:center;cursor:default;box-shadow:var(--sh)}
+.fc-mini b{display:block;font-size:13px;margin-bottom:8px}
+.fc-mini .row{display:flex;justify-content:center;gap:6px;margin-bottom:8px}
+.fc-mini button{padding:5px 8px;font-size:12px;font-weight:600;border-radius:9px;border:1px solid var(--bd);background:none;color:inherit;cursor:pointer}
+.fc-mini button:hover:not([disabled]){border-color:var(--ac)}
+.fc-mini button[disabled]{opacity:.55;cursor:not-allowed}
+.fc-mini small{display:block;font-size:11px;color:var(--mu);line-height:1.35}
+.fc-mini a{display:block;margin-top:6px;font-size:11px;color:var(--ac)}
+@media(max-width:1100px){.fc-mini{position:static;transform:none;margin:18px auto 0;width:200px}}
