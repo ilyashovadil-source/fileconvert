@@ -105,3 +105,12 @@ header{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .fc-mini small{display:block;font-size:11px;color:var(--mu);line-height:1.35}
 .fc-mini a{display:block;margin-top:6px;font-size:11px;color:var(--ac)}
 @media(max-width:1100px){.fc-mini{position:static;transform:none;margin:18px auto 0;width:200px}}
+/* ---- manual PDF crop ---- */
+.cr-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0}
+.cr-stage{position:relative;display:block;width:fit-content;max-width:100%;margin:0 auto 10px;overflow:hidden;border-radius:6px;background:#fff;line-height:0;user-select:none;touch-action:none}
+.cr-stage canvas{display:block;max-width:100%;max-height:52vh;width:auto;height:auto}
+.cr-box{position:absolute;cursor:move;outline:2px solid #818cf8;box-shadow:0 0 0 9999px rgba(8,10,30,.55);touch-action:none}
+.cr-box i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #6366f1;border-radius:50%;background:#fff;touch-action:none}
+.cr-box i[data-h=nw]{left:0;top:0;cursor:nwse-resize}.cr-box i[data-h=n]{left:50%;top:0;cursor:ns-resize}.cr-box i[data-h=ne]{left:100%;top:0;cursor:nesw-resize}.cr-box i[data-h=e]{left:100%;top:50%;cursor:ew-resize}
+.cr-box i[data-h=se]{left:100%;top:100%;cursor:nwse-resize}.cr-box i[data-h=s]{left:50%;top:100%;cursor:ns-resize}.cr-box i[data-h=sw]{left:0;top:100%;cursor:nesw-resize}.cr-box i[data-h=w]{left:0;top:50%;cursor:ew-resize}
+@media(pointer:coarse){.cr-box i{width:24px;height:24px;margin:-12px 0 0 -12px}}
