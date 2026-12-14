@@ -89,6 +89,7 @@ function catalog(){
 /* ---------- support (donation) ---------- */
 function support(){
   var box=$('#support');if(!box)return;
+  box.hidden=false;box.style.display='';
   var btns=box.querySelectorAll('.fc-amt'),inp=$('#fcCustom'),go=$('#fcDonate'),st=$('#fcDonateStatus'),amt=5;
   var url=/^https:\/\//.test(CFG.donateUrl||'')?CFG.donateUrl:'';
   function pick(a){amt=a;btns.forEach(function(b){var on=+b.dataset.amt===a;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)})}
@@ -131,6 +132,6 @@ function mail(){
     build();a.addEventListener('click',build)});
   ['fcMailAddr','fcFootMail'].forEach(function(id){var e=document.getElementById(id);if(e){e.href='mailto:'+m;e.textContent=m}});
 }
-function init(){[catalog,space,support,mini,mail].forEach(function(f){try{f()}catch(e){if(window.console)console.error(e)}})}
+function init(){[catalog,space,support,mini,mail].filter(function(f){return CFG.donateUrl||(f!==support&&f!==mini)}).forEach(function(f){try{f()}catch(e){if(window.console)console.error(e)}})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
